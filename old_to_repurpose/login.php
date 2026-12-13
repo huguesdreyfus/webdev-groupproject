@@ -60,6 +60,8 @@
                         <?php endif; ?>
                         
                         <form method="POST" action="">
+                            <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                            
                             <div class="mb-3">
                                 <label for="username" class="form-label">Username</label>
                                 <input type="text" class="form-control" id="username" name="username" required autofocus>

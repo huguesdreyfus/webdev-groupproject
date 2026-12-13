@@ -55,6 +55,8 @@
                     </div> 
                     <div class="card-body"> 
                         <form name="productForm" method="POST" action="" onsubmit="return validateForm()"> 
+                            <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                            
                             <div class="mb-3"> 
                                 <label for="name" class="form-label">Name</label> 
                                 <input type="text" class="form-control" id="name" name="name" maxlength="100" value="<?= htmlspecialchars($name) ?>" required> 

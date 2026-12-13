@@ -65,6 +65,8 @@
                     </div>
                     <div class="card-body">
                         <form method="POST" action="">
+                            <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                            
                             <div class="mb-3">
                                 <label for="category" class="form-label">Category</label>
                                 <select class="form-select" id="category" name="category" required>

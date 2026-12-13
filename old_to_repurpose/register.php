@@ -76,6 +76,8 @@
                         <div class="card-body">
                             <p class="text-muted small">Members get <?= CUSTOMER_DISCOUNT ?>% off every order.</p>
                             <form name="userForm" method="POST" action="">
+                                <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+
                                 <div class="mb-3">
                                     <label for="username" class="form-label">Nickname</label>
                                     <input type="text" class="form-control" id="username" name="username" maxlength="50" value="<?= htmlspecialchars($username) ?>" required>
