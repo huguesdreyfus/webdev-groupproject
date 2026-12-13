@@ -12,35 +12,51 @@
     }
 
     $message = "";
-    $username = "";
+    $first_name = "";
+    $last_name = "";
+    $email = "";
     
     if (isset($_POST['register'])) {
-        $username = trim($_POST['username']);
+        $first_name = trim($_POST['first_name']);
+        $last_name = trim($_POST['last_name']);
+        $email = trim($_POST['email']);
         $password = $_POST['password'];
         $confirm  = $_POST['confirm'];
         
-        if ($username === "" || mb_strlen($username) > 50) {
-            $message = "<div class='alert alert-danger'>Please choose a nickname (max 50 characters).</div>";
+        if ($first_name === "" || mb_strlen($first_name) > 50) {
+            $message = "<div class='alert alert-danger'>Please choose a first name (max 50 characters).</div>";
+        } elseif ($last_name === "" || mb_strlen($last_name) > 50) {
+            $message = "<div class='alert alert-danger'>Please choose a last name (max 50 characters).</div>";
+        } elseif ($email === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $message = "<div class='alert alert-danger'>Please enter a valid email address.</div>";
         } elseif (strlen($password) < 6) {
             $message = "<div class='alert alert-danger'>Password must be at least 6 characters.</div>";
         } elseif ($password !== $confirm) {
             $message = "<div class='alert alert-danger'>The two passwords do not match.</div>";
         } else {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-            $role = ROLE_CUSTOMER;
-
-            $stmt = mysqli_prepare($conn, "INSERT INTO users (username, password, role) VALUES (?, ?, ?)");
-            mysqli_stmt_bind_param($stmt, "sss", $username, $hash, $role);
-
+            begin_transaction($conn);
             try {
-                mysqli_stmt_execute($stmt);
-                flash_set('success', "Welcome to the Uwu Family! (•u•) You can log in now.");
+                $hash = password_hash($password, PASSWORD_DEFAULT);
+                $role = ROLE_CUSTOMER;
+
+                $stmt_p = mysqli_prepare($conn, "INSERT INTO person (first_name, last_name, email) VALUES (?, ?, ?)");
+                mysqli_stmt_bind_param($stmt_p, "sss", $first_name, $last_name, $email);
+                mysqli_stmt_execute($stmt_p);
+                $pid = mysqli_insert_id($conn);
+
+                $stmt_a = mysqli_prepare($conn, "INSERT INTO account (person_id, password_hash, role) VALUES (?, ?, ?)");
+                mysqli_stmt_bind_param($stmt_a, "iss", $pid, $hash, $role);
+                mysqli_stmt_execute($stmt_a);
+
+                commit_transaction($conn);
+                flash_set('success', "Account created. You can log in now.");
                 header("Location: login.php");
                 exit; // Stop the script after redirecting
             } catch (mysqli_sql_exception $e) {
+                rollback_transaction($conn);
                 if ($e->getCode() == 1062) {
-                    // Error 1062 = duplicate value in a UNIQUE column (username)
-                    $message = "<div class='alert alert-danger'>We already have a friend by this name (^n^') (username is already taken.)</div>";
+                    // Error 1062 = duplicate value in a UNIQUE column (email)
+                    $message = "<div class='alert alert-danger'>That email is already registered.</div>";
                 } else {
                     $message = "<div class='alert alert-danger'>Something went wrong, please try again.</div>";
                 }
@@ -77,8 +93,16 @@
                                 <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
 
                                 <div class="mb-3">
-                                    <label for="username" class="form-label">Nickname</label>
-                                    <input type="text" class="form-control" id="username" name="username" maxlength="50" value="<?= htmlspecialchars($username) ?>" required>
+                                    <label for="first_name" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="first_name" name="first_name" maxlength="50" value="<?= htmlspecialchars($first_name) ?>" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="last_name" class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="last_name" name="last_name" maxlength="50" value="<?= htmlspecialchars($last_name) ?>" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" name="email" maxlength="100" value="<?= htmlspecialchars($email) ?>" required>
                                 </div>
                                 <div class="mb-3"> 
                                     <label for="password" class="form-label">Password</label> 

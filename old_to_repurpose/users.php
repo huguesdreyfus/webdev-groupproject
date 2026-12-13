@@ -79,7 +79,7 @@
                                 <?php if (is_admin()): ?>
                                     <select class="form-select" id="role" name="role">
                                         <option value="<?= ROLE_CUSTOMER ?>" selected>Patron</option>
-                                        <option value="<?= ROLE_STAFF ?>">Staff</option>
+                                        <option value="<?= ROLE_STAFF ?>">Librarian</option>
                                         <option value="<?= ROLE_ADMIN ?>">Admin</option>
                                     </select>
                                 <?php elseif (is_staff()): ?>
