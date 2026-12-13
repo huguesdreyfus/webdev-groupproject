@@ -27,10 +27,8 @@
             setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
             session_destroy();
 
-            if (strpos($_SERVER['SCRIPT_NAME'], '/api/') !== false) {
-                http_response_code(401);
-                header('Content-Type: application/json');
-                echo json_encode(['error' => ['message' => 'Session expired']]);
+            if (is_api_request()) {
+                json_fail(401, 'Session expired. Please log in again.');
             } else {
                 header('Location: login.php?expired=1');
             }
