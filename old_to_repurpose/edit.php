@@ -3,6 +3,7 @@
     require_once 'auth.php';
     require_once 'config.php';
     require_admin();
+    csrf_check(); // Check CSRF token
 
     $id = (int) ($_GET['id'] ?? 0);
     $stmt = mysqli_prepare($conn, "SELECT * FROM products WHERE id= ?"); 
@@ -18,8 +19,6 @@
     $errors = [];
     
     if (isset($_POST['update'])) {
-        csrf_check(); // Check CSRF token
-
         // Overwrite $data so the form shows what was typed if validation fails
         $data["category"] = trim($_POST['category']);
         $data['name'] = trim($_POST['name']);
@@ -65,7 +64,7 @@
                     </div>
                     <div class="card-body">
                         <form method="POST" action="">
-                            <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
                             <div class="mb-3">
                                 <label for="category" class="form-label">Category</label>

@@ -4,13 +4,13 @@
     // nothing about money is ever taken from the browser.
     require_once 'auth.php';
     require_once 'config.php';
+    csrf_check();
 
     // Only a POST from someone with order rights (i.e.: everyone but admins) is accepted
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || is_admin()) {
         header("Location: index.php");
         exit;
     }
-    csrf_check();
 
     // 1. Who is ordering?
     $user_id = $_SESSION['user_id'] ?? null;   // NULL = guest

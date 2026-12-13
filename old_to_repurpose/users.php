@@ -3,12 +3,11 @@
     include 'auth.php';
     include 'config.php';
     require_staff_or_admin();
+    csrf_check(); // Check CSRF token
 
     $message = "";
 
     if (isset($_POST['add_user'])) {
-        csrf_check(); // Check CSRF token
-
         $username = trim($_POST['username']);
         $password = $_POST['password'];
         $role = $_POST['role'];
@@ -63,7 +62,7 @@
                     
                     <div class="card-body">
                         <form method="POST" action="">
-                            <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
                             <div class="mb-3">
                                 <label for="username" class="form-label">Username</label>
@@ -105,7 +104,7 @@
                     </div>
 
                     <form name="deleteForm" method="POST" action="delete_user.php">
-                        <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
 
                         <div class="card-body">
                             <table class="table table-bordered table-striped align-middle mb-0">

@@ -3,13 +3,12 @@
     require_once 'auth.php';
     require_once 'config.php';
     require_admin();
+    csrf_check(); // Check CSRF token
 
     $errors = [];
     $name = $price = $image_link = "";
     
     if (isset($_POST['submit'])) {
-        csrf_check(); // Check CSRF token
-
         $name = trim($_POST['name']);
         $price = trim($_POST['price']);
         $image_link = trim($_POST['image_link']);
@@ -55,7 +54,7 @@
                     </div> 
                     <div class="card-body"> 
                         <form name="productForm" method="POST" action="" onsubmit="return validateForm()"> 
-                            <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
                             <div class="mb-3"> 
                                 <label for="name" class="form-label">Name</label> 

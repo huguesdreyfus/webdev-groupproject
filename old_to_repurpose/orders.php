@@ -52,7 +52,7 @@
             </div>
 
             <form name="deleteForm" method="POST" action="order_update_status.php">
-                <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
 
                 <div class="card-body">
                     <div class="table-responsive">

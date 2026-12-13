@@ -3,11 +3,10 @@
     require_once 'auth.php';
     require_once 'config.php';
     require_admin(); // Customers and guests typing the URL directly are rejected
+    csrf_check(); // Check CSRF token
 
     // Deleting changes data, so it only accepts POST with a valid CSRF token
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        csrf_check();
-
         $id = (int) ($_POST['id'] ?? 0);
         $stmt = mysqli_prepare($conn, "DELETE FROM products WHERE id = ?");
         mysqli_stmt_bind_param($stmt, "i", $id);

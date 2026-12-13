@@ -2,6 +2,7 @@
     // login.php
     require_once 'auth.php';
     require_once 'config.php';
+    csrf_check(); // Check CSRF token
     
     // Already logged in? Go straight to the dashboard
     if (isset($_SESSION['user_id'])) {
@@ -11,8 +12,6 @@
     
     $error = "";
     if (isset($_POST['login'])) {
-        csrf_check(); // Check CSRF token
-
         $username = $_POST['username'];
         $password = $_POST['password'];
         $stmt = mysqli_prepare($conn, "SELECT id, username, password, role FROM users WHERE username = ?");
@@ -63,7 +62,7 @@
                         <?php endif; ?>
                         
                         <form method="POST" action="">
-                            <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
                             <div class="mb-3">
                                 <label for="username" class="form-label">Username</label>

@@ -3,11 +3,10 @@
     require_once 'auth.php';
     require_once 'config.php';
     require_admin();
+    csrf_check();
 
     // Deleting changes data, so it only accepts POST with a valid CSRF token
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        csrf_check();
-
         // Keep only positive whole numbers, without duplicates
         $posted = is_array($_POST['ids'] ?? null) ? $_POST['ids'] : [];
         $ids = array_values(array_unique(array_filter(array_map('intval', $posted), function ($i) {

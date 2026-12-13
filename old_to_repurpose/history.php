@@ -3,6 +3,7 @@
     require_once 'auth.php';
     require_once 'config.php';
     require_order_rights();   // only customers and staff can view this page
+    csrf_check(); // Check CSRF token
 
     $uid = (int) $_SESSION["user_id"];
 
@@ -95,7 +96,7 @@
             </div>
 
             <form name="rateForm" method="POST" action="rating_update.php">
-                <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
 
                 <div class="card-body">
                     <div class="table-responsive">

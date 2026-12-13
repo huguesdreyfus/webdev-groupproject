@@ -2,6 +2,7 @@
     // index.php 
     require_once 'auth.php';
     require_once 'config.php'; 
+    csrf_check(); // Check CSRF token
 
     $query_products = "SELECT p.id, p.category, p.name, p.price, p.image_link
               FROM products p
@@ -69,7 +70,7 @@
                     <!-- Empty form: the quantity inputs below are linked to it with form="orderForm".
                          This keeps the admin's Delete forms from being nested inside another form. -->
                     <form id="orderForm" name="orderForm" method="POST" action="place_order.php">
-                        <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                     </form>
                 <?php endif; ?>
 
@@ -166,7 +167,7 @@
                                             <?php if (is_admin()): ?>
                                                 <a href="edit.php?id=<?= (int) $row['id'] ?>" class="btn btn-warning btn-sm">Edit</a>
                                                 <form method="POST" action="delete.php" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this product?')">
-                                                    <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                                                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                                                     <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                                 </form>

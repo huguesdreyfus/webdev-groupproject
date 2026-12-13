@@ -3,6 +3,7 @@
     // the role is never read from the form, so nobody can register themselves as admin.
     require_once 'auth.php';
     require_once 'config.php';
+    csrf_check(); // Check CSRF token
 
     // Already logged in? Nothing to register
     if (isset($_SESSION['user_id'])) {
@@ -14,8 +15,6 @@
     $username = "";
     
     if (isset($_POST['register'])) {
-        csrf_check(); // Check CSRF token
-
         $username = trim($_POST['username']);
         $password = $_POST['password'];
         $confirm  = $_POST['confirm'];
@@ -74,9 +73,8 @@
                             <h5 class="mb-0">Join the Uwu Family! (•u•)</h5>
                         </div>
                         <div class="card-body">
-                            <p class="text-muted small">Members get <?= CUSTOMER_DISCOUNT ?>% off every order.</p>
                             <form name="userForm" method="POST" action="">
-                                <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
 
                                 <div class="mb-3">
                                     <label for="username" class="form-label">Nickname</label>
