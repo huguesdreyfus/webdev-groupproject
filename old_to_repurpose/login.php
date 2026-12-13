@@ -3,34 +3,70 @@
     require_once 'auth.php';
     require_once 'config.php';
     csrf_check(); // Check CSRF token
-    
+
     // Already logged in? Go straight to the dashboard
     if (isset($_SESSION['user_id'])) {
         header("Location: index.php");
         exit;
     }
-    
+
+    const MAX_ATTEMPTS = 5;
+    const LOCK_MINUTES = 15;
+    $generic = 'Invalid credentials, or account temporarily locked.';
+
     $error = "";
     if (isset($_POST['login'])) {
-        $username = $_POST['username'];
-        $password = $_POST['password'];
-        $stmt = mysqli_prepare($conn, "SELECT id, username, password, role FROM users WHERE username = ?");
-        mysqli_stmt_bind_param($stmt, "s", $username);
+        $email      = $_POST['email'];
+        $password   = $_POST['password'];
+
+        $stmt = mysqli_prepare($conn, 
+            "SELECT p.id, a.password_hash, a.role,
+                    a.failed_attempts, (a.locked_until > NOW()) AS is_locked,
+                    (a.locked_until IS NOT NULL AND a.locked_until <= NOW()) AS lock_expired
+            FROM person p JOIN account a ON a.person_id = p.id
+            WHERE p.email = ? AND p.deleted_at IS NULL"
+        );
+        mysqli_stmt_bind_param($stmt, 's', $email);
         mysqli_stmt_execute($stmt);
         $user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-        if ($user && password_verify($password, $user['password'])) {
+
+        // Unknown email: still do the hashing work so response time doesn't reveal it
+        $hash = $user['password_hash'] ?? password_hash('dummy', PASSWORD_DEFAULT);
+
+        if ($user && $user['is_locked']) {
+            $error = $generic; // don't even check the password
+        } elseif (!password_verify($password, $hash) || !$user) {
+            if ($user) {
+                // Lock just expired: start counting from zero again
+                if ($user['lock_expired']) {
+                    $conn->query("UPDATE account SET failed_attempts = 0, locked_until = NULL
+                                WHERE person_id = " . (int)$user['id']);
+                }
+                // MySQL evaluates SET left to right, so the 2nd expression sees the incremented value
+                $u = $conn->prepare(
+                    "UPDATE account
+                    SET failed_attempts = failed_attempts + 1,
+                        locked_until = IF(failed_attempts >= ?, NOW() + INTERVAL ? MINUTE, locked_until)
+                    WHERE person_id = ?"
+                );
+                $max = MAX_ATTEMPTS; $mins = LOCK_MINUTES;
+                $u->bind_param('iii', $max, $mins, $user['id']);
+                $u->execute();
+            }
+            $error = $generic;
+        } else {
+            // Successful login: reset failed attempts and lock
+            $conn->query("UPDATE account SET failed_attempts = 0, locked_until = NULL, last_login_at = NOW() WHERE person_id = " . (int)$user['id']);
             session_regenerate_id(true); // Prevent session fixation
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['username'] = $user['username'];
-            $_SESSION['role'] = $user['role'];
-            $_SESSION['login_at'] = time(); // Set login time
-            $_SESSION['last_activity'] = time(); // Set last activity time
+            unset($_SESSION['csrf']);
+            $_SESSION['user_id']        = $user['id'];
+            $_SESSION['email']          = $user['email'];
+            $_SESSION['role']           = $user['role'];
+            $_SESSION['login_at']       = time(); // Set login time
+            $_SESSION['last_activity']  = time(); // Set last activity time
 
             header("Location: index.php");
             exit;
-        } else {
-            // Deliberately vague: don't reveal which field was wrong
-            $error = "Incorrect username or password.";
         }
     }
 ?>
@@ -65,8 +101,8 @@
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
                             <div class="mb-3">
-                                <label for="username" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="username" name="username" required autofocus>
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" required autofocus>
                             </div>
                             
                             <div class="mb-4">
