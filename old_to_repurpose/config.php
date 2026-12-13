@@ -1,9 +1,9 @@
 <?php
     // config.php
     $host = "localhost";
-    $user = "username_example";
-    $pass = "password_example";
-    $db   = "db_cafe"; 
+    $user = "";
+    $pass = "";
+    $db   = "db_library"; 
     
     $conn = mysqli_connect($host, $user, $pass, $db); 
     
