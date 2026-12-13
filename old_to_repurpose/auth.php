@@ -1,4 +1,7 @@
 <?php
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+
     const IDLE_TIMEOUT     = 1200;   // 20 min without activity
     const ABSOLUTE_TIMEOUT = 3600;   // 1 h since login
 
