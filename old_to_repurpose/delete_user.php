@@ -5,7 +5,6 @@
     require_admin(); // Anyone who is not an admin is rejected (guests go to login, others get a 403)
     csrf_check();
 
-    // Deleting changes data, so it only accepts POST with a valid CSRF token
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Keep only positive whole numbers, without duplicates
         $posted = is_array($_POST['ids'] ?? null) ? $_POST['ids'] : [];

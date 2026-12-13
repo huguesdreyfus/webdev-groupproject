@@ -5,7 +5,6 @@
     require_admin();
     csrf_check();
 
-    // Deleting changes data, so it only accepts POST with a valid CSRF token
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Keep only positive whole numbers, without duplicates
         $posted = is_array($_POST['ids'] ?? null) ? $_POST['ids'] : [];
