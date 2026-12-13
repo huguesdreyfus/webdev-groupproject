@@ -1,9 +1,19 @@
 <?php
     // logout.php
-    
-    session_start();
-    session_unset(); // Clear all session variables
-    session_destroy(); // Destroy the session on the server
-    header("Location: index.php");
+    require_once 'auth.php';
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        header('Allow: POST');
+        exit;
+    }
+    csrf_check();
+
+    $_SESSION = [];
+    $p = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+    session_destroy();
+
+    header('Location: login.php');
     exit;
 ?>

@@ -21,7 +21,10 @@
                         <?= htmlspecialchars($_SESSION['role']) ?>
                     </span>
                 </span>
-                <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+                <form method="post" action="logout.php" class="d-inline">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
+                    <button type="submit" class="nav-link btn btn-danger btn-sm btn-link">Logout</button>
+                </form>
             <?php else: ?>
                 <a href="login.php" class="btn btn-outline-light btn-sm">Login</a>
                 <a href="register.php" class="btn btn-light btn-sm">Register</a>
