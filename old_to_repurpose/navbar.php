@@ -12,8 +12,6 @@
             <?php endif; ?>
             <?php if (is_customer() || is_staff()): ?>
                 <a href="history.php" class="btn btn-outline-light btn-sm">History</a>
-            <?php  elseif (is_admin()): ?>
-                <a href="stats.php" class="btn btn-outline-light btn-sm">Stats</a>
             <?php endif; ?>
             
             <?php if (isset($_SESSION['user_id'])): ?>
