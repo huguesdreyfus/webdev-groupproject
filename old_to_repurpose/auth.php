@@ -1,5 +1,44 @@
 <?php
-    session_start();
+    const IDLE_TIMEOUT     = 1200;   // 20 min without activity
+    const ABSOLUTE_TIMEOUT = 3600;   // 1 h since login
+
+    if (session_status() === PHP_SESSION_NONE) {
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path'     => '/',
+            'domain'   => '',
+            'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+        session_start();
+    }
+
+    if (isset($_SESSION['user_id'])) {   // use whichever key your login sets
+        $now = time();
+
+        if ($now - ($_SESSION['last_activity'] ?? 0) > IDLE_TIMEOUT
+            || $now - ($_SESSION['login_at'] ?? 0) > ABSOLUTE_TIMEOUT) {
+
+            $_SESSION = [];
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+            session_destroy();
+
+            if (strpos($_SERVER['SCRIPT_NAME'], '/api/') !== false) {
+                http_response_code(401);
+                header('Content-Type: application/json');
+                echo json_encode(['error' => ['message' => 'Session expired']]);
+            } else {
+                header('Location: login.php?expired=1');
+            }
+            exit;
+        }
+
+        $_SESSION['last_activity'] = $now;   // slide the idle window
+    }
 
     require_once __DIR__ . '/roles.php';
 

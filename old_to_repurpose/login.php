@@ -24,6 +24,9 @@
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['role'] = $user['role'];
+            $_SESSION['login_at'] = time(); // Set login time
+            $_SESSION['last_activity'] = time(); // Set last activity time
+
             header("Location: index.php");
             exit;
         } else {
