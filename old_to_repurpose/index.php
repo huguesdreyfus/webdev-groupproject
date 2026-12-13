@@ -196,15 +196,12 @@
                             <label for="customer_name" class="form-label">Your name</label>
                             <input type="text" class="form-control" id="customer_name" name="customer_name" maxlength="100" form="orderForm" required>
                             <div class="form-text">
-                                <a href="login.php">Log in</a> or <a href="register.php">join the Uwu Family</a> to get <?= CUSTOMER_DISCOUNT ?>% off!
+                                <a href="login.php">Log in</a> or <a href="register.php">join the Uwu Family</a>
                             </div>
                         </div>
                     <?php else: ?>
                         <p class="mb-3">
                             Ordering as <strong><?= htmlspecialchars($_SESSION['username']) ?></strong>
-                            <?php if (current_discount() > 0): ?>
-                                &mdash; <?= current_discount() ?>% discount applied (•⩊•)
-                            <?php endif; ?>
                         </p>
                     <?php endif; ?>
 
@@ -232,7 +229,7 @@
             const totalPriceDisplay = document.getElementById("totalPrice");
 
             // Calculate the total price and update it when quantities change.
-            // data-price is already in IDR and already includes the discount.
+            // data-price is already in IDR.
             function calculateTotal() {
                 let total = 0;
 

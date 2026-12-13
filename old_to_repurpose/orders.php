@@ -23,7 +23,7 @@
 
     // Load every order line once and group them by order id
     $items = [];
-    $lines = mysqli_query($conn, "SELECT oi.order_id, p.name, oi.quantity, oi.unit_price, oi.discount_percent
+    $lines = mysqli_query($conn, "SELECT oi.order_id, p.name, oi.quantity, oi.unit_price
                                   FROM order_items oi
                                   JOIN products p ON oi.product_id = p.id
                                   ORDER BY oi.id");
@@ -92,7 +92,7 @@
                                                 <?php foreach ($items[$o['id']] ?? [] as $item): ?>
                                                     <li>
                                                         <?= htmlspecialchars($item['name']) ?> x <?= (int) $item['quantity'] ?>
-                                                        (IDR <?= number_format($item['unit_price']) ?><?= $item['discount_percent'] > 0 ? ', -' . (int) $item['discount_percent'] . '%' : '' ?>)
+                                                        (IDR <?= number_format($item['unit_price']) ?>)
                                                     </li>
                                                 <?php endforeach; ?>
                                             </ul>

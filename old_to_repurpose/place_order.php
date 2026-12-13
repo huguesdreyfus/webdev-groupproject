@@ -1,6 +1,6 @@
 <?php
     // place_order.php - receives the order form from index.php.
-    // Prices and the discount are ALWAYS recalculated here from the database:
+    // Prices are ALWAYS recalculated here from the database:
     // nothing about money is ever taken from the browser.
     require_once 'auth.php';
     require_once 'config.php';
@@ -34,7 +34,6 @@
     }
 
     // 3. Look up the real prices
-    $discount = current_discount();
     $lines = [];
     $total = 0;
 
@@ -68,9 +67,9 @@
         mysqli_stmt_execute($stmt);
         $order_id = mysqli_insert_id($conn);
 
-        $stmt = mysqli_prepare($conn, "INSERT INTO order_items (order_id, product_id, quantity, unit_price, discount_percent) VALUES (?, ?, ?, ?, ?)");
+        $stmt = mysqli_prepare($conn, "INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)");
         foreach ($lines as [$product_id, $qty, $unit_price]) {
-            mysqli_stmt_bind_param($stmt, "iiiii", $order_id, $product_id, $qty, $unit_price, $discount);
+            mysqli_stmt_bind_param($stmt, "iiii", $order_id, $product_id, $qty, $unit_price);
             mysqli_stmt_execute($stmt);
         }
 

@@ -17,7 +17,7 @@
         exit;
     }
 
-    $stmt = mysqli_prepare($conn, "SELECT p.name, oi.quantity, oi.unit_price, oi.discount_percent
+    $stmt = mysqli_prepare($conn, "SELECT p.name, oi.quantity, oi.unit_price
                                    FROM order_items oi
                                    JOIN products p ON oi.product_id = p.id
                                    WHERE oi.order_id = ?");
@@ -61,9 +61,6 @@
                                     <tr>
                                         <td>
                                             <?= htmlspecialchars($item['name']) ?>
-                                            <?php if ($item['discount_percent'] > 0): ?>
-                                                <span class="badge bg-info">-<?= (int) $item['discount_percent'] ?>%</span>
-                                            <?php endif; ?>
                                         </td>
                                         <td class="text-end"><?= (int) $item['quantity'] ?></td>
                                         <td class="text-end">IDR <?= number_format($item['unit_price']) ?></td>
