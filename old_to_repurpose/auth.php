@@ -54,9 +54,8 @@
         'done'    => 'bg-success',
     ];
 
-    const CUSTOMER_DISCOUNT = 10;     // percent
-    const STAFF_DISCOUNT = 20;   // percent
 
+    // ---- Role and permission checks ----
     function is_admin() {
         return ($_SESSION['role'] ?? '') === ROLE_ADMIN;
     }
@@ -69,7 +68,6 @@
         return isset($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === ROLE_CUSTOMER;
     }
 
-
     function require_admin() {
         if (!isset($_SESSION['user_id'])) {
             header("Location: login.php");   // guests are sent to the login page
@@ -81,7 +79,6 @@
         }
     }
 
-    // Admins and staff may open the user list
     function require_staff_or_admin() {
         if (!isset($_SESSION['user_id'])) {
             header("Location: login.php");
@@ -104,25 +101,11 @@
         }
     }
 
-
     function role_badge_class($role) {
         global $role_colors;
         return $role_colors[$role] ?? 'bg-secondary';
     }
     
-
-    function current_discount() {
-        if (is_customer()) return CUSTOMER_DISCOUNT;
-        if (is_staff())    return STAFF_DISCOUNT;
-        return 0;   
-    }
-
-    // $price_k = price as stored in products.price (thousands of IDR).
-    // Returns whole IDR, with the customer discount applied when it applies.
-    // This is the ONLY place where the discount is calculated.
-    function final_price_idr($price_k) {
-        return (int) round($price_k * 1000 * (100 - current_discount()) / 100);
-    }
 
     // ---- CSRF protection for forms that change data ----
     function csrf_token() {
