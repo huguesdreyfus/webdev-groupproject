@@ -11,6 +11,8 @@
     
     $error = "";
     if (isset($_POST['login'])) {
+        csrf_check(); // Check CSRF token
+
         $username = $_POST['username'];
         $password = $_POST['password'];
         $stmt = mysqli_prepare($conn, "SELECT id, username, password, role FROM users WHERE username = ?");

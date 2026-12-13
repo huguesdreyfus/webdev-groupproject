@@ -8,6 +8,8 @@
     $name = $price = $image_link = "";
     
     if (isset($_POST['submit'])) {
+        csrf_check(); // Check CSRF token
+
         $name = trim($_POST['name']);
         $price = trim($_POST['price']);
         $image_link = trim($_POST['image_link']);

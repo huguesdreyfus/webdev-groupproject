@@ -14,6 +14,8 @@
     $username = "";
     
     if (isset($_POST['register'])) {
+        csrf_check(); // Check CSRF token
+
         $username = trim($_POST['username']);
         $password = $_POST['password'];
         $confirm  = $_POST['confirm'];

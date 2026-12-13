@@ -7,6 +7,8 @@
     $message = "";
 
     if (isset($_POST['add_user'])) {
+        csrf_check(); // Check CSRF token
+
         $username = trim($_POST['username']);
         $password = $_POST['password'];
         $role = $_POST['role'];

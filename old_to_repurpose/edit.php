@@ -18,6 +18,8 @@
     $errors = [];
     
     if (isset($_POST['update'])) {
+        csrf_check(); // Check CSRF token
+
         // Overwrite $data so the form shows what was typed if validation fails
         $data["category"] = trim($_POST['category']);
         $data['name'] = trim($_POST['name']);
