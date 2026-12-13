@@ -106,6 +106,17 @@
         return $role_colors[$role] ?? 'bg-secondary';
     }
     
+    // ---- API/JSON check and handler ----
+    function is_api_request() {
+        return strpos($_SERVER['SCRIPT_NAME'], '/api/') !== false;
+    }
+
+    function json_fail(int $status, string $message): never {
+        http_response_code($status);
+        header('Content-Type: application/json');
+        echo json_encode(['error' => ['message' => $message]]);
+        exit;
+    }
 
     // ---- CSRF protection for forms that change data ----
     function csrf_token() {
@@ -115,12 +126,24 @@
         return $_SESSION['csrf'];
     }
 
-    function csrf_check() {
-        $sent = $_POST['csrf'] ?? '';
-        if (!hash_equals($_SESSION['csrf'] ?? '', $sent)) {
-            http_response_code(400);
-            die("400 - Invalid request (CSRF token).");
+    function csrf_check(): void {
+        // Only state-changing methods need a token
+        if (in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD', 'OPTIONS'], true)) {
+            return;
         }
+
+        // Header first (API / fetch), form field second (classic forms)
+        $sent = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf'] ?? '';
+        $ok   = !empty($_SESSION['csrf']) && is_string($sent) && hash_equals($_SESSION['csrf'], $sent);
+
+        if ($ok) {
+            return;
+        }
+        if (is_api_request()) {
+            json_fail(403, 'Invalid or missing CSRF token');
+        }
+        http_response_code(403);
+        exit('Invalid or missing CSRF token');
     }
 
     // ---- One-time messages that survive a redirect ----
