@@ -89,6 +89,8 @@
         <?php flash_show(); ?>
         <?= $message ?>
         <div class="row g-4">
+
+            <!-- Add User Form -->
             <div class="col-md-4">
                 <div class="card shadow-sm">
                     <div class="card-header bg-success text-white">
@@ -189,8 +191,10 @@
                                             <th class="text-center"><input type="checkbox" class="form-check-input" id="selectAll" title="Select all"></th>
                                         <?php endif; ?>
                                         <th>No</th>
-                                        <th>Username</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
                                         <th>Role</th>
+                                        <th>Status</th>
                                     </tr>
                                 </thead>
                                 
@@ -204,19 +208,29 @@
                                                     <input type="checkbox" class="form-check-input row-check" name="ids[]" value="<?= $u['id'] ?>" <?= $is_me ? 'disabled' : '' ?>>
                                                 </td>
                                             <?php endif; ?>
+
                                             <td><?= $no++ ?></td>
+
                                             <td>
-                                                <?= htmlspecialchars($u['username']) ?>
+                                                <?= htmlspecialchars($u['first_name'] . ' ' . $u['last_name']) ?>
                                                 <?php if ($is_me): ?>
                                                     <span class="badge bg-info">you</span>
                                                 <?php endif; ?>
                                             </td>
-                                            
+
+                                            <td> <?= htmlspecialchars($u['email'] ?? '') ?> </td>
+
                                             <td>
-                                                <span class="badge <?= role_badge_class($u['role']) ?>">
-                                                    <?= htmlspecialchars($u['role']) ?>
-                                                </span>
+                                                <?php if ($u['role'] !== null): ?>
+                                                    <span class="badge <?= role_badge_class($u['role']) ?>">
+                                                        <?= htmlspecialchars($u['role']) ?>
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="text-muted">no login</span>
+                                                <?php endif; ?>
                                             </td>
+
+                                            <td> <?= htmlspecialchars(ucfirst($u['status'])) ?> </td>
                                         </tr>
                                     <?php endwhile; ?>
                                 </tbody>
