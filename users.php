@@ -2,38 +2,70 @@
     // users.php
     include 'auth.php';
     include 'config.php';
+    include 'users_helpers.php';
     require_staff_or_admin();
     csrf_check(); // Check CSRF token
 
     $message = "";
 
-    if (isset($_POST['add_user'])) {
-        $username = trim($_POST['username']);
-        $password = $_POST['password'];
-        $role = $_POST['role'];
+    if (isset($_POST['add_person'])) {
+        $email    = trim((string)($_POST['email'] ?? ''));
+        $password = (string)($_POST['password'] ?? '');
+        $role     = (string)($_POST['role'] ?? ROLE_CUSTOMER);
         if (!is_admin()) {
             $role = ROLE_CUSTOMER; // staff can only add patrons
         }
 
         if (strlen($password) < 6) {
             $message = "<div class='alert alert-danger'>Password must be at least 6 characters.</div>";
-        } elseif (!in_array($role, [ROLE_ADMIN, ROLE_STAFF, ROLE_CUSTOMER])) {
+        } elseif (!in_array($role, [ROLE_ADMIN, ROLE_STAFF, ROLE_CUSTOMER], true)) {
             $message = "<div class='alert alert-danger'>Invalid role.</div>";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $message = "<div class='alert alert-danger'>A valid email is required (it is the login).</div>";
         } else {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-
-            $stmt = mysqli_prepare($conn, "INSERT INTO users (username, password, role) VALUES (?, ?, ?)");
-            mysqli_stmt_bind_param($stmt, "sss", $username, $hash, $role);
-
             try {
-                mysqli_stmt_execute($stmt);
-                $message = "<div class='alert alert-success'>User added successfully.</div>";
+                // Person and account are created together: both succeed or neither does
+                $conn->begin_transaction();
+
+                [$ok, $code] = add_person($conn, [
+                    'first_name'    => $_POST['first_name'] ?? '',
+                    'last_name'     => $_POST['last_name'] ?? '',
+                    'email'         => $email,
+                    'phone'         => $_POST['phone'] ?? '',
+                    'address_line1' => $_POST['address_line1'] ?? '',
+                    'address_line2' => $_POST['address_line2'] ?? '',
+                    'city'          => $_POST['city'] ?? '',
+                    'postal_code'   => $_POST['postal_code'] ?? '',
+                    'country'       => $_POST['country'] ?? '',
+                ]);
+
+                if ($ok) {
+                    $person_id = mysqli_insert_id($conn);   // read right after the insert
+                    [$ok, $code] = db_execute($conn,
+                        "INSERT INTO account (person_id, password_hash, role) VALUES (?, ?, ?)",
+                        [$person_id, password_hash($password, PASSWORD_DEFAULT), $role]);
+                }
+
+                if ($ok) {
+                    $conn->commit();
+                    $message = "<div class='alert alert-success'>Person added successfully.</div>";
+                } else {
+                    $conn->rollback();
+                    $reason = match ($code) {
+                        1       => 'First name and last name are required.',
+                        1062    => 'This email is already registered.',
+                        1406    => 'A value is too long (the country must be a 2-letter code).',
+                        default => 'The person could not be added.',
+                    };
+                    $message = "<div class='alert alert-danger'>$reason</div>";
+                }
             } catch (mysqli_sql_exception $e) {
-                // Error 1062 = duplicate value in a UNIQUE column (username)
-                $message = "<div class='alert alert-danger'>Username is already taken.</div>";
+                $conn->rollback();
+                $message = "<div class='alert alert-danger'>The person could not be added.</div>";
             }
         }
     }
+
     $users = mysqli_query($conn, "SELECT id, username, role FROM users ORDER BY id");
 ?>
 
@@ -51,7 +83,6 @@
         <?php flash_show(); ?>
         <?= $message ?>
         <div class="row g-4">
-            <!-- Add user form -->
             <div class="col-md-4">
                 <div class="card shadow-sm">
                     <div class="card-header bg-success text-white">
