@@ -24,26 +24,55 @@
         return $result ? mysqli_fetch_assoc($result) : null;
     }
 
-    function add_person($person_info): bool {
+    function add_person(mysqli $conn, array $person_info): array {
         /*        
         Requires an associative array with keys: first_name, last_name,
                                                  email, phone,
                                                  address_line1, address_line2, city, postal_code, country
-        Only first and last names are required, the rest can be empty strings.
-        Returns true on success, false on failure.
+        Only first and last names are required, the rest can be missing or empty strings.
+        
+        Returns [bool $result, int $error_code]:
+            [true, 0]       success
+            [false, 1]      first_name or last_name missing/empty
+            [false, 1062]   duplicate value in a UNIQUE column (email)
+            [false, 1406]   data too long for column
+            [false, n]      other
+
+        Relies on mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT), as set in config.php.
         */
-        $stmt = mysqli_prepare($conn,
-            "INSERT INTO person(first_name, last_name, email, phone, address_line1, address_line2, city, postal_code, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        if (!$stmt) {
-            return false;
+        $fields = ['first_name', 'last_name', 'email', 'phone',
+                   'address_line1', 'address_line2', 'city', 'postal_code', 'country'];
+
+        // Trimming
+        $values = [];
+        foreach ($fields as $field) {
+            $v = trim((string)($person_info[$field] ?? ''));
+            $values[] = ($v === '') ? null : $v;
         }
 
-        mysqli_stmt_bind_param($stmt, 'ssssssss', $person_info['first_name'], $person_info['last_name'], $person_info['email'], $person_info['phone'], $person_info['address_line1'], $person_info['address_line2'], $person_info['city'], $person_info['postal_code'], $person_info['country']);
-        $result = mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
+        // First or last name empty/missing
+        if ($values[0] === null || $values[1] === null) {
+            return [false, 1];
+        }
 
-        return $result;
+        $stmt = null;
+        try {
+            $stmt = mysqli_prepare($conn,
+                "INSERT INTO person(first_name, last_name, email, phone,
+                                    address_line1, address_line2, city, postal_code, country)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            mysqli_stmt_execute($stmt, $values);
+            return [true, 0];
+        } catch (mysqli_sql_exception $e) {
+            $error_code = $e->getCode();
+            return [false, $error_code];
+        } finally {
+            if ($stmt) {
+                mysqli_stmt_close($stmt);
+            }
+        }
     }
+
 
     function delete_soft_person(int $person_id): bool {
         /*        
