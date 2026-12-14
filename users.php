@@ -2,39 +2,77 @@
     // users.php
     include 'auth.php';
     include 'config.php';
+    include 'users_helpers.php';
     require_staff_or_admin();
     csrf_check(); // Check CSRF token
 
     $message = "";
 
-    if (isset($_POST['add_user'])) {
-        $username = trim($_POST['username']);
-        $password = $_POST['password'];
-        $role = $_POST['role'];
+    if (isset($_POST['add_person'])) {
+        $email    = trim((string)($_POST['email'] ?? ''));
+        $password = (string)($_POST['password'] ?? '');
+        $role     = (string)($_POST['role'] ?? ROLE_CUSTOMER);
         if (!is_admin()) {
             $role = ROLE_CUSTOMER; // staff can only add patrons
         }
 
         if (strlen($password) < 6) {
             $message = "<div class='alert alert-danger'>Password must be at least 6 characters.</div>";
-        } elseif (!in_array($role, [ROLE_ADMIN, ROLE_STAFF, ROLE_CUSTOMER])) {
+        } elseif (!in_array($role, [ROLE_ADMIN, ROLE_STAFF, ROLE_CUSTOMER], true)) {
             $message = "<div class='alert alert-danger'>Invalid role.</div>";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $message = "<div class='alert alert-danger'>A valid email is required (it is the login).</div>";
         } else {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-
-            $stmt = mysqli_prepare($conn, "INSERT INTO users (username, password, role) VALUES (?, ?, ?)");
-            mysqli_stmt_bind_param($stmt, "sss", $username, $hash, $role);
-
             try {
-                mysqli_stmt_execute($stmt);
-                $message = "<div class='alert alert-success'>User added successfully.</div>";
+                // Person and account are created together: both succeed or neither does
+                $conn->begin_transaction();
+
+                [$ok, $code] = add_person($conn, [
+                    'first_name'    => $_POST['first_name'] ?? '',
+                    'last_name'     => $_POST['last_name'] ?? '',
+                    'email'         => $email,
+                    'phone'         => $_POST['phone'] ?? '',
+                    'address_line1' => $_POST['address_line1'] ?? '',
+                    'address_line2' => $_POST['address_line2'] ?? '',
+                    'city'          => $_POST['city'] ?? '',
+                    'postal_code'   => $_POST['postal_code'] ?? '',
+                    'country'       => $_POST['country'] ?? '',
+                ]);
+
+                if ($ok) {
+                    $person_id = mysqli_insert_id($conn);   // read right after the insert
+                    [$ok, $code] = db_execute($conn,
+                        "INSERT INTO account (person_id, password_hash, role) VALUES (?, ?, ?)",
+                        [$person_id, password_hash($password, PASSWORD_DEFAULT), $role]);
+                }
+
+                if ($ok) {
+                    $conn->commit();
+                    $message = "<div class='alert alert-success'>Person added successfully.</div>";
+                } else {
+                    $conn->rollback();
+                    $reason = match ($code) {
+                        1       => 'First name and last name are required.',
+                        1062    => 'This email is already registered.',
+                        1406    => 'A value is too long (the country must be a 2-letter code).',
+                        default => 'The person could not be added.',
+                    };
+                    $message = "<div class='alert alert-danger'>$reason</div>";
+                }
             } catch (mysqli_sql_exception $e) {
-                // Error 1062 = duplicate value in a UNIQUE column (username)
-                $message = "<div class='alert alert-danger'>Username is already taken.</div>";
+                $conn->rollback();
+                $message = "<div class='alert alert-danger'>The person could not be added.</div>";
             }
         }
     }
-    $users = mysqli_query($conn, "SELECT id, username, role FROM users ORDER BY id");
+
+    // LEFT JOIN: a person without a login account (e.g. registered at the desk) is still listed
+    $users = mysqli_query($conn,
+        "SELECT p.id, p.first_name, p.last_name, p.email, p.status, a.role
+         FROM person p
+         LEFT JOIN account a ON a.person_id = p.id
+         WHERE p.deleted_at IS NULL
+         ORDER BY p.last_name, p.first_name, p.email");
 ?>
 
 <!DOCTYPE html>
@@ -51,7 +89,8 @@
         <?php flash_show(); ?>
         <?= $message ?>
         <div class="row g-4">
-            <!-- Add user form -->
+
+            <!-- Add User Form -->
             <div class="col-md-4">
                 <div class="card shadow-sm">
                     <div class="card-header bg-success text-white">
@@ -62,14 +101,54 @@
                         <form method="POST" action="">
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
+                             <div class="mb-3">
+                                <label for="first_name" class="form-label">First name</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" maxlength="100" required>
+                            </div>
+
                             <div class="mb-3">
-                                <label for="username" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="username" name="username" required>
+                                <label for="last_name" class="form-label">Last name</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" maxlength="100" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email (login)</label>
+                                <input type="email" class="form-control" id="email" name="email" maxlength="255" required>
                             </div>
             
                             <div class="mb-3">
                                 <label for="password" class="form-label">Password</label>
                                 <input type="password" class="form-control" id="password" name="password" minlength="6" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="phone" name="phone" maxlength="30">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="address_line1" class="form-label">Address line 1</label>
+                                <input type="text" class="form-control" id="address_line1" name="address_line1" maxlength="255">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="address_line2" class="form-label">Address line 2</label>
+                                <input type="text" class="form-control" id="address_line2" name="address_line2" maxlength="255">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="city" name="city" maxlength="100">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="postal_code" class="form-label">Postal code</label>
+                                <input type="text" class="form-control" id="postal_code" name="postal_code" maxlength="20">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="country" class="form-label">Country (2-letter code)</label>
+                                <input type="text" class="form-control" id="country" name="country" maxlength="2">
                             </div>
             
                             <div class="mb-4">
@@ -112,8 +191,10 @@
                                             <th class="text-center"><input type="checkbox" class="form-check-input" id="selectAll" title="Select all"></th>
                                         <?php endif; ?>
                                         <th>No</th>
-                                        <th>Username</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
                                         <th>Role</th>
+                                        <th>Status</th>
                                     </tr>
                                 </thead>
                                 
@@ -127,19 +208,29 @@
                                                     <input type="checkbox" class="form-check-input row-check" name="ids[]" value="<?= $u['id'] ?>" <?= $is_me ? 'disabled' : '' ?>>
                                                 </td>
                                             <?php endif; ?>
+
                                             <td><?= $no++ ?></td>
+
                                             <td>
-                                                <?= htmlspecialchars($u['username']) ?>
+                                                <?= htmlspecialchars($u['first_name'] . ' ' . $u['last_name']) ?>
                                                 <?php if ($is_me): ?>
                                                     <span class="badge bg-info">you</span>
                                                 <?php endif; ?>
                                             </td>
-                                            
+
+                                            <td> <?= htmlspecialchars($u['email'] ?? '') ?> </td>
+
                                             <td>
-                                                <span class="badge <?= role_badge_class($u['role']) ?>">
-                                                    <?= htmlspecialchars($u['role']) ?>
-                                                </span>
+                                                <?php if ($u['role'] !== null): ?>
+                                                    <span class="badge <?= role_badge_class($u['role']) ?>">
+                                                        <?= htmlspecialchars($u['role']) ?>
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="text-muted">no login</span>
+                                                <?php endif; ?>
                                             </td>
+
+                                            <td> <?= htmlspecialchars(ucfirst($u['status'])) ?> </td>
                                         </tr>
                                     <?php endwhile; ?>
                                 </tbody>

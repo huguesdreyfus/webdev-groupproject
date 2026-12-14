@@ -1,4 +1,7 @@
 <?php
+    // auth.php
+
+    // ---- Security headers ----
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
 
@@ -41,7 +44,7 @@
         $_SESSION['last_activity'] = $now;   // slide the idle window
     }
 
-    require_once __DIR__ . '/roles.php';
+    require_once __DIR__ . '/whitelists.php';
 
     $role_colors = [
         ROLE_ADMIN => 'bg-danger',
