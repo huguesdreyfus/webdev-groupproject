@@ -1,6 +1,6 @@
 <?php
     // config.php
-    $env = parse_ini_file(__DIR__ . '.env');
+    $env = parse_ini_file(__DIR__ . '/.env');
     if ($env === false) {
         http_response_code(500);
         exit('Server configuration error.');
