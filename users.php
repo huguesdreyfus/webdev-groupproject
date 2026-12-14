@@ -66,7 +66,13 @@
         }
     }
 
-    $users = mysqli_query($conn, "SELECT id, username, role FROM users ORDER BY id");
+    // LEFT JOIN: a person without a login account (e.g. registered at the desk) is still listed
+    $users = mysqli_query($conn,
+        "SELECT p.id, p.first_name, p.last_name, p.email, p.status, a.role
+         FROM person p
+         LEFT JOIN account a ON a.person_id = p.id
+         WHERE p.deleted_at IS NULL
+         ORDER BY p.id");
 ?>
 
 <!DOCTYPE html>
