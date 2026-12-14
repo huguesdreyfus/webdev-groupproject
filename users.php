@@ -72,7 +72,7 @@
          FROM person p
          LEFT JOIN account a ON a.person_id = p.id
          WHERE p.deleted_at IS NULL
-         ORDER BY p.id");
+         ORDER BY p.last_name, p.first_name, p.email");
 ?>
 
 <!DOCTYPE html>
