@@ -14,3 +14,13 @@ Code a small library webapp that allows to manage a library collection, the loan
 - JavaScript
 - PHP
 - SQL
+
+## Set-up
+
+- Create a copy of the database using `db_library.sql`: just import it to your DBMS (it's written for MySQL and should work directly with PHPmyAdmin)
+- Create a `.env` file: just copy and rename `.env.example` and change it to your own DBMS credentials so that you can load the db
+- Create an admin from the command line using the `create_admin.php` by running: 
+```
+php create_admin.php admin@example.com thepasswordyouwanttouse
+```
+You're all set!
