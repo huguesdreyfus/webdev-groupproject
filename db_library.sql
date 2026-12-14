@@ -17,6 +17,7 @@ CREATE TABLE publisher (
     id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     name       VARCHAR(255)    NOT NULL,
     created_at TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_publisher_name (name)
 ) ENGINE=InnoDB;
@@ -52,6 +53,7 @@ CREATE TABLE creator (
     year_of_birth SMALLINT        NULL,
     year_of_death SMALLINT        NULL,                  -- NULL = living or unknown
     created_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_creator_name (last_name, first_name),
     CONSTRAINT chk_creator_years
@@ -111,7 +113,6 @@ CREATE TABLE person (
     city              VARCHAR(100)    NULL,
     postal_code       VARCHAR(20)     NULL,
     country           CHAR(2)         NULL,              -- ISO 3166-1 alpha-2
-    registration_date DATE            NOT NULL DEFAULT (CURRENT_DATE),
     status            ENUM('active','suspended','expired') NOT NULL DEFAULT 'active',
     created_at        TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at        TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
