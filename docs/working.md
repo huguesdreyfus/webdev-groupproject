@@ -34,9 +34,9 @@ library_card ⟶ person ← account
 
 **Metadata tables**
 - **Authorship** - publication_id (FK), creator_id (FK), role ENUM('author', 'editor', 'translator', 'illustrator', 'director', 'actor', 'performer', 'composer', 'other'), position
-- **Creator** - id, first_name, last_name, year_of_birth, year_of_death, created_at
+- **Creator** - id, first_name, last_name, year_of_birth, year_of_death, created_at, updated_at 
 - **Publication** - id, title, media_type ENUM('book', 'magazine', 'cd', 'dvd', 'vinyl', 'poster', 'multimedia', 'other'), year, publisher_id (FK), isbn, language, description, cover_image_url, page_count, created_at, updated_at 
-- **Publisher** - id, name, created_at
+- **Publisher** - id, name, created_at, updated_at 
 
 **Item-related tables**
 - **Fine** - id, loan_id (FK), amount, issued_at, paid_at
@@ -46,7 +46,7 @@ library_card ⟶ person ← account
 
 **People-related tables**
 - **Library card** - id, person_id (FK), issued_at, expires_at, status ENUM('active', 'lost', 'expired', 'revoked'), active_person_id VIRTUAL GENERATED
-- **Person** - id, first_name, last_name, email, phone, address_line1, address_line2, city, postal_code, country, registration_date, status ENUM('active', 'suspended', 'expired'), created_at, updated_at, deleted_at
+- **Person** - id, first_name, last_name, email, phone, address_line1, address_line2, city, postal_code, country, status ENUM('active', 'suspended', 'expired'), created_at, updated_at, deleted_at
 - **Account** - person_id (FK), password_hash, role ENUM('patron','librarian','admin') DEFAULT patron, email_verified_at, last_login_at, failed_attempts, locked_until, created_at
 
 ## Use and perimetre of the API
