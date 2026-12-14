@@ -2,7 +2,7 @@
 
 ## Roles and their privileges
 
-There are three roles currently: admin, librarian, and patron. They must be referred to in the code as `ROLE_ADMIN`, `ROLE_STAFF`, `ROLE_CUSTOMER`, which are defined once in `roles.php`. If the name should change in the database, we can just change it in the file.
+There are three roles currently: admin, librarian, and patron. They must be referred to in the code as `ROLE_ADMIN`, `ROLE_STAFF`, `ROLE_CUSTOMER`, which are defined once in `whitelists.php`. If the name should change in the database, we can just change it in the file.
 
 Below the privilege table. To be further and more precisely defined.
 

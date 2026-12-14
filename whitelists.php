@@ -21,5 +21,5 @@
 
     const PERSON_STATUSES = ['active', 'suspended', 'expired'];
     const PERSON_FIELDS   = ['first_name', 'last_name', 'email', 'phone',
-                               'address_line1', 'address_line2', 'city', 'postal_code', 'country'];
+                             'address_line1', 'address_line2', 'city', 'postal_code', 'country'];
 ?>
