@@ -57,50 +57,41 @@
 
 
     // ---- Role and permission checks ----
-    function is_admin() {
-        return ($_SESSION['role'] ?? '') === ROLE_ADMIN;
+    function is_role(string ...$roles): bool {
+        return isset($_SESSION['role']) && in_array($_SESSION['role'], $roles, true);
     }
 
-    function is_staff() {
-        return ($_SESSION['role'] ?? '') === ROLE_STAFF;
-    }
+    function is_admin(): bool       { return is_role(ROLE_ADMIN);}
+    function is_staff(): bool       { return is_role(ROLE_STAFF); }
+    function is_customer(): bool    { return is_role(ROLE_CUSTOMER); }
 
-    function is_customer() {
-        return isset($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === ROLE_CUSTOMER;
-    }
-
-    function require_admin() {
-        if (!isset($_SESSION['user_id'])) {
-            header("Location: login.php");   // guests are sent to the login page
+    function deny(int $status, string $message): never {
+        if (is_api_request()) {
+            json_fail($status, $message);
+        }
+        if ($status === 401) {
+            header('Location: login.php');
             exit;
         }
-        if (!is_admin()) {
-            http_response_code(403);
-            die("403 - Access denied. This page is for admins only.");
+        http_response_code($status);
+        exit("$status - $message");
+    }
+
+    function require_login(): void {
+        if (!isset($_SESSION['user_id'])) { 
+            deny(401, 'Please log in.');
         }
     }
 
-    function require_staff_or_admin() {
-        if (!isset($_SESSION['user_id'])) {
-            header("Location: login.php");
-            exit;
-        }
-        if (!is_admin() && !is_staff()) {
-            http_response_code(403);
-            die("403 - Access denied. This page is for staff and admins only.");
+    function require_role(string ...$roles): void {
+        require_login();
+        if (!in_array($_SESSION['role'] ?? '', $roles, true)) { 
+            deny(403, 'Access denied.');
         }
     }
-
-    function require_order_rights() {
-        if (!isset($_SESSION['user_id'])) {
-            header("Location: login.php");   // guests are sent to the login page
-            exit;
-        }
-        if (is_admin()) {
-            http_response_code(403);
-            die("403 - Access denied. You are an admin, this page requires order rights.");
-        }
-    }
+    function require_admin(): void          { require_role(ROLE_ADMIN); }
+    function require_staff_or_admin(): void { require_role(ROLE_ADMIN, ROLE_STAFF); }
+    function require_order_rights(): void   { require_role(ROLE_STAFF, ROLE_CUSTOMER); }
 
     function role_badge_class($role) {
         global $role_colors;
@@ -117,6 +108,19 @@
         header('Content-Type: application/json');
         echo json_encode(['error' => ['message' => $message]]);
         exit;
+    }
+
+    function json_ok($data, int $status = 200): never {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['data' => $data], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    function json_body(): array {
+        $d = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($d)) json_fail(400, 'Invalid JSON body');
+        return $d;
     }
 
     // ---- CSRF protection for forms that change data ----

@@ -27,7 +27,7 @@
                 // Keep the order history: the orders stay, but are no longer linked to an account
                 $unlink = mysqli_prepare($conn, "UPDATE orders SET user_id = NULL WHERE user_id = ?");
                 mysqli_stmt_bind_param($unlink, "i", $id);
-                $del_user = mysqli_prepare($conn, "DELETE FROM users WHERE id = ?");
+                $del_user = mysqli_prepare($conn, "UPDATE person SET deleted_at = NOW() WHERE id = ?");
                 mysqli_stmt_bind_param($del_user, "i", $id);
 
                 foreach ($ids as $id) {
