@@ -7,12 +7,13 @@
         /*
         Retrieves a person's information from the database.
         Returns an associative array with keys: id, first_name, last_name,
-                                                 email, phone,
-                                                 address_line1, address_line2, city, postal_code, country
+                                                email, phone,
+                                                address_line1, address_line2, city, postal_code, country
+                                                status, created_at, updated_at
         Returns null if the person does not exist or is soft-deleted.
         */
         $stmt = mysqli_prepare($conn,
-            "SELECT id, first_name, last_name, email, phone, address_line1, address_line2, city, postal_code, country FROM person WHERE id = ? AND deleted_at IS NULL");
+            "SELECT id, first_name, last_name, email, phone, address_line1, address_line2, city, postal_code, country, status, created_at, updated_at FROM person WHERE id = ? AND deleted_at IS NULL");
         if (!$stmt) {                   
             return null;
         }
