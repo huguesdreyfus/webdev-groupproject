@@ -110,6 +110,19 @@
         exit;
     }
 
+    function json_ok($data, int $status = 200): never {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['data' => $data], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    function json_body(): array {
+        $d = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($d)) json_fail(400, 'Invalid JSON body');
+        return $d;
+    }
+
     // ---- CSRF protection for forms that change data ----
     function csrf_token() {
         if (empty($_SESSION['csrf'])) {
