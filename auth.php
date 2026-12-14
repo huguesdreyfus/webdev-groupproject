@@ -44,7 +44,7 @@
         $_SESSION['last_activity'] = $now;   // slide the idle window
     }
 
-    require_once __DIR__ . '/roles.php';
+    require_once __DIR__ . '/whitelists.php';
 
     $role_colors = [
         ROLE_ADMIN => 'bg-danger',

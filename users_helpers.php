@@ -14,11 +14,6 @@
       - Functions that read data return the row(s), or null/[] if nothing was found or the query failed.
     */
 
-    const PERSON_STATUSES = ['active', 'suspended', 'expired'];
-    const CARD_STATUSES   = ['active', 'lost', 'expired', 'revoked'];
-    const PERSON_FIELDS   = ['first_name', 'last_name', 'email', 'phone',
-                             'address_line1', 'address_line2', 'city', 'postal_code', 'country'];
-
     // ----- Internal helpers -----
     /* Runs an INSERT/UPDATE. Returns [bool $success, int $error_code, int $affected_rows]. */
     function db_execute(mysqli $conn, string $sql, array $params): array {
