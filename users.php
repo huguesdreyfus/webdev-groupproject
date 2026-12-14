@@ -99,14 +99,54 @@
                         <form method="POST" action="">
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
+                             <div class="mb-3">
+                                <label for="first_name" class="form-label">First name</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" maxlength="100" required>
+                            </div>
+
                             <div class="mb-3">
-                                <label for="username" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="username" name="username" required>
+                                <label for="last_name" class="form-label">Last name</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" maxlength="100" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email (login)</label>
+                                <input type="email" class="form-control" id="email" name="email" maxlength="255" required>
                             </div>
             
                             <div class="mb-3">
                                 <label for="password" class="form-label">Password</label>
                                 <input type="password" class="form-control" id="password" name="password" minlength="6" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="phone" name="phone" maxlength="30">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="address_line1" class="form-label">Address line 1</label>
+                                <input type="text" class="form-control" id="address_line1" name="address_line1" maxlength="255">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="address_line2" class="form-label">Address line 2</label>
+                                <input type="text" class="form-control" id="address_line2" name="address_line2" maxlength="255">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="city" name="city" maxlength="100">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="postal_code" class="form-label">Postal code</label>
+                                <input type="text" class="form-control" id="postal_code" name="postal_code" maxlength="20">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="country" class="form-label">Country (2-letter code)</label>
+                                <input type="text" class="form-control" id="country" name="country" maxlength="2">
                             </div>
             
                             <div class="mb-4">
