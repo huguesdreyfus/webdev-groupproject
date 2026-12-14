@@ -8,19 +8,17 @@ Below the privilege table. To be further and more precisely defined.
 
 |Type|Privilege|Admin|Librarian|Patron|
 |----|---------|-----|---------|------|
-|Users|Manage admins            |X|O|O|
-||Manage librarians             |X|O|O|
-||Manage patrons                |X|X|O|
-|Day-to-day|Manage cards        |X|X|O|
-||Manage loans                  |X|X|O|
-||Manage reservations           |X|X|O|
-||Manage fines                  |X|X|O|
-|Orders|Place loan              |O|X|X|
-||Place reservation             |O|X|X|
-|Items|Acquire new item         |X|X|O|
-||Edit metadata                 |X|X|O|
-
-
+|Users|Manage admins            |✓| | |
+||Manage librarians             |✓| | |
+||Manage patrons                |✓|✓| |
+|Day-to-day|Manage cards        |✓|✓| |
+||Manage loans                  |✓|✓| |
+||Manage reservations           |✓|✓| |
+||Manage fines                  |✓|✓| |
+|Orders|Place loan              | |✓|✓|
+||Place reservation             | |✓|✓|
+|Items|Acquire new item         |✓|✓| |
+||Edit metadata                 |✓|✓| |
 
 ## Database `db_library`
 
