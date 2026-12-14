@@ -6,21 +6,25 @@ There are three roles currently: admin, librarian, and patron. They must be refe
 
 Below the privilege table. To be further and more precisely defined.
 
-|Privilege|Admin|Librarian|Patron|
-|---------|-----|---------|------|
-|Manage admins             |X|O|O|
-|Manage librarians         |X|O|O|
-|Manage patrons            |X|X|O|
-|Manage cards              |X|X|O|
-|Manage loans              |X|X|O|
-|Place loan                |O|X|X|
-|Manage reservations       |X|X|O|
-|Place reservation         |O|X|X|
-|Manage fines              |X|X|O|
+|Type|Privilege|Admin|Librarian|Patron|
+|----|---------|-----|---------|------|
+|Users|Manage admins            |X|O|O|
+||Manage librarians             |X|O|O|
+||Manage patrons                |X|X|O|
+|Day-to-day|Manage cards        |X|X|O|
+||Manage loans                  |X|X|O|
+||Manage reservations           |X|X|O|
+||Manage fines                  |X|X|O|
+|Orders|Place loan              |O|X|X|
+||Place reservation             |O|X|X|
+|Items|Acquire new item         |X|X|O|
+||Edit metadata                 |X|X|O|
+
+
 
 ## Database `db_library`
 
-Quick visual overview of the tables in the database (arrows indicate foreign keys).
+Quick visual overview of the tables in the database (arrows point to foreign keys' origin).
 
 ```
 Publisher ← Publication ← Authorship ⟶ Creator
