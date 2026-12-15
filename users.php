@@ -102,22 +102,22 @@
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
                              <div class="mb-3">
-                                <label for="first_name" class="form-label">First name</label>
+                                <label for="first_name" class="form-label">First name (*)</label>
                                 <input type="text" class="form-control" id="first_name" name="first_name" maxlength="100" required>
                             </div>
 
                             <div class="mb-3">
-                                <label for="last_name" class="form-label">Last name</label>
+                                <label for="last_name" class="form-label">Last name (*)</label>
                                 <input type="text" class="form-control" id="last_name" name="last_name" maxlength="100" required>
                             </div>
 
                             <div class="mb-3">
-                                <label for="email" class="form-label">Email (login)</label>
+                                <label for="email" class="form-label">Email (login) (*)</label>
                                 <input type="email" class="form-control" id="email" name="email" maxlength="255" required>
                             </div>
             
                             <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
+                                <label for="password" class="form-label">Password (*)</label>
                                 <input type="password" class="form-control" id="password" name="password" minlength="6" required>
                             </div>
 
