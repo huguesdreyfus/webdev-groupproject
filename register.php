@@ -1,8 +1,8 @@
 <?php
     // register.php - public sign-up. New accounts are ALWAYS customers:
     // the role is never read from the form, so nobody can register themselves as admin.
-    require_once __DIR__ . 'auth.php';
-    require_once __DIR__ . 'config.php';
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/config.php';
     csrf_check(); // Check CSRF token
 
     // Already logged in? Nothing to register
@@ -82,7 +82,7 @@
                     <?= $message ?>
                     <div class="card shadow-sm">
                         <div class="card-header bg-success text-white">
-                            <h5 class="mb-0">Join the Uwu Family! (•u•)</h5>
+                            <h5 class="mb-0">Create an account!</h5>
                         </div>
                         <div class="card-body">
                             <form name="userForm" method="POST" action="">

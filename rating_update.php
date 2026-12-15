@@ -1,7 +1,7 @@
 <?php
     // rating_update.php - saves the star ratings posted from history.php
-    require_once __DIR__ . 'auth.php';
-    require_once __DIR__ . 'config.php';
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/config.php';
     require_order_rights();
     csrf_check();
 
