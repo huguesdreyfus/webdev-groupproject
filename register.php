@@ -1,6 +1,18 @@
 <?php
     // register.php - public sign-up. New accounts are ALWAYS customers:
     // the role is never read from the form, so nobody can register themselves as admin.
+
+    /*
+        Three outcomes, decided by looking the email up (soft-deleted people included):
+            1. Email unknown, no card number  -> create person + account (no card issued).
+            2. Email belongs to an active person without account, and the card number is one of
+               that person's active, unexpired cards -> create the account for that person.
+            3. Anything else (suspended/expired/deleted person, no or wrong card, ...)
+               -> ONE identical "please visit the library" message, so the page never reveals why.
+        Known limitation: no email verification, and the attempt throttle lives in the session
+        (it slows down card-number guessing but a client that drops its cookie can reset it).
+    */
+        
     require_once __DIR__ . '/auth.php';
     require_once __DIR__ . '/config.php';
     require_once __DIR__ . '/users_helpers.php';
