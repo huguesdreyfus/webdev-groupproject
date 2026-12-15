@@ -156,7 +156,7 @@
                                             <td>
                                                 <?= htmlspecialchars(ucfirst($c['person_status'])) ?> -
                                                 <?php if ($c['role'] !== null): ?>
-                                                    <span class="badge <?= role_badge_class($c['role']) ?>">
+                                                    <span class="badge <?= badge_colour(ROLE_COLORS, $c['role']) ?>">
                                                         <?= htmlspecialchars($c['role']) ?>
                                                     </span>
                                                 <?php else: ?>
