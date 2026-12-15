@@ -1,7 +1,7 @@
 <?php
     // history.php - customer view of their order history
-    require_once __DIR__ . 'auth.php';
-    require_once __DIR__ . 'config.php';
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/config.php';
     require_order_rights();   // only customers and staff can view this page
     csrf_check(); // Check CSRF token
 

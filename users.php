@@ -1,8 +1,8 @@
 <?php
     // users.php
-    require_once __DIR__ . 'auth.php';
-    require_once __DIR__ . 'config.php';
-    require_once __DIR__ . 'users_helpers.php';
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/config.php';
+    require_once __DIR__ . '/users_helpers.php';
     require_staff_or_admin();
     csrf_check(); // Check CSRF token
 
@@ -98,26 +98,26 @@
                     </div>
                     
                     <div class="card-body">
-                        <form method="POST" action="">
+                        <form method="POST" action="users.php">
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
                              <div class="mb-3">
-                                <label for="first_name" class="form-label">First name</label>
+                                <label for="first_name" class="form-label">First name (*)</label>
                                 <input type="text" class="form-control" id="first_name" name="first_name" maxlength="100" required>
                             </div>
 
                             <div class="mb-3">
-                                <label for="last_name" class="form-label">Last name</label>
+                                <label for="last_name" class="form-label">Last name (*)</label>
                                 <input type="text" class="form-control" id="last_name" name="last_name" maxlength="100" required>
                             </div>
 
                             <div class="mb-3">
-                                <label for="email" class="form-label">Email (login)</label>
+                                <label for="email" class="form-label">Email (login) (*)</label>
                                 <input type="email" class="form-control" id="email" name="email" maxlength="255" required>
                             </div>
             
                             <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
+                                <label for="password" class="form-label">Password (*)</label>
                                 <input type="password" class="form-control" id="password" name="password" minlength="6" required>
                             </div>
 
@@ -166,7 +166,7 @@
                             </div>
             
                             <div class="d-grid">
-                                <button type="submit" name="add_user" class="btn btn-success">Save User</button>
+                                <button type="submit" name="add_person" class="btn btn-success">Save User</button>
                             </div>
                         </form>
                     </div>
@@ -184,6 +184,23 @@
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
 
                         <div class="card-body">
+                            <?php
+                                // Group people by role, in a fixed order (admins first, people without a login last)
+                                $role_labels = [
+                                    ROLE_ADMIN    => 'Admins',
+                                    ROLE_STAFF    => 'Librarians',
+                                    ROLE_CUSTOMER => 'Patrons',
+                                    'no_login'    => 'No login',
+                                ];
+                                $by_role = array_fill_keys(array_keys($role_labels), []);
+
+                                while ($row = mysqli_fetch_assoc($users)) {
+                                    $key = $row['role'] ?? 'no_login';   // a person without an account has role NULL
+                                    $by_role[$key][] = $row;
+                                }
+                                $by_role = array_filter($by_role);       // drop empty groups
+                                $colspan = is_admin() ? 6 : 5;           // must match the number of columns below
+                            ?>
                             <table class="table table-bordered table-striped align-middle mb-0">
                                 <thead class="table-dark">
                                     <tr>
@@ -197,43 +214,62 @@
                                         <th>Status</th>
                                     </tr>
                                 </thead>
-                                
-                                <tbody>
-                                    <?php $no = 1; while ($u = mysqli_fetch_assoc($users)): ?>
-                                        <?php $is_me = ($u['id'] == $_SESSION['user_id']); ?>
-                                        <tr>
-                                            <?php if (is_admin()): ?>
-                                                <td class="text-center">
-                                                    <!-- You cannot tick your own account -->
-                                                    <input type="checkbox" class="form-check-input row-check" name="ids[]" value="<?= $u['id'] ?>" <?= $is_me ? 'disabled' : '' ?>>
-                                                </td>
-                                            <?php endif; ?>
 
-                                            <td><?= $no++ ?></td>
+                                <?php if (!$by_role): ?>
+                                    <tbody>
+                                        <tr><td colspan="<?= $colspan ?>" class="text-center text-muted py-4">No users yet.</td></tr>
+                                    </tbody>
+                                <?php endif; ?>
 
-                                            <td>
-                                                <?= htmlspecialchars($u['first_name'] . ' ' . $u['last_name']) ?>
-                                                <?php if ($is_me): ?>
-                                                    <span class="badge bg-info">you</span>
-                                                <?php endif; ?>
-                                            </td>
-
-                                            <td> <?= htmlspecialchars($u['email'] ?? '') ?> </td>
-
-                                            <td>
-                                                <?php if ($u['role'] !== null): ?>
-                                                    <span class="badge <?= role_badge_class($u['role']) ?>">
-                                                        <?= htmlspecialchars($u['role']) ?>
-                                                    </span>
-                                                <?php else: ?>
-                                                    <span class="text-muted">no login</span>
-                                                <?php endif; ?>
-                                            </td>
-
-                                            <td> <?= htmlspecialchars(ucfirst($u['status'])) ?> </td>
+                                <?php foreach ($by_role as $role_key => $people): ?>
+                                    <tbody>
+                                        <tr class="table-secondary">
+                                            <th colspan="<?= $colspan ?>" id="role-<?= htmlspecialchars($role_key) ?>">
+                                                <?= htmlspecialchars($role_labels[$role_key] ?? ucfirst($role_key)) ?>
+                                                <span class="badge bg-secondary ms-1"><?= count($people) ?></span>
+                                            </th>
                                         </tr>
-                                    <?php endwhile; ?>
-                                </tbody>
+
+                                        <?php $no = 1; foreach ($people as $u): ?>
+                                            <?php $is_me = ($u['id'] == $_SESSION['user_id']); ?>
+                                            <tr>
+                                                <?php if (is_admin()): ?>
+                                                    <td class="text-center">
+                                                        <!-- You cannot tick your own account -->
+                                                        <input type="checkbox" class="form-check-input row-check" name="ids[]" value="<?= (int) $u['id'] ?>" <?= $is_me ? 'disabled' : '' ?>>
+                                                    </td>
+                                                <?php endif; ?>
+
+                                                <td><?= $no++ ?></td>
+
+                                                <td>
+                                                    <?= htmlspecialchars($u['first_name'] . ' ' . $u['last_name']) ?>
+                                                    <?php if ($is_me): ?>
+                                                        <span class="badge bg-info">you</span>
+                                                    <?php endif; ?>
+                                                </td>
+
+                                                <td><?= htmlspecialchars($u['email'] ?? '') ?></td>
+
+                                                <td>
+                                                    <?php if ($u['role'] !== null): ?>
+                                                        <span class="badge <?= badge_colour(ROLE_COLORS, $u['role']) ?>">
+                                                            <?= htmlspecialchars(ucfirst($u['role'])) ?>
+                                                        </span>
+                                                    <?php else: ?>
+                                                        <span class="text-muted">no login</span>
+                                                    <?php endif; ?>
+                                                </td>
+
+                                                <td>
+                                                    <span class="badge <?= badge_colour(PERSON_STATUSES_COLORS, $u['status']) ?>">
+                                                        <?= htmlspecialchars(ucfirst($u['status'])) ?>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                <?php endforeach; ?>
                             </table>
                         </div>
 

@@ -1,7 +1,7 @@
 <?php
     // delete_user.php - deletes the users ticked on users.php
-    require_once __DIR__ . 'auth.php';
-    require_once __DIR__ . 'config.php';
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/config.php';
     require_admin(); // Anyone who is not an admin is rejected (guests go to login, others get a 403)
     csrf_check();
 

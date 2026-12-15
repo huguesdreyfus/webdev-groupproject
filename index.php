@@ -1,7 +1,7 @@
 <?php 
     // index.php 
-    require_once __DIR__ . 'auth.php';
-    require_once __DIR__ . 'config.php'; 
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/config.php'; 
     csrf_check(); // Check CSRF token
 
     $query_items = "SELECT i.id, i.status, i.location, p.title
