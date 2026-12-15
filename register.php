@@ -33,48 +33,116 @@
     $msg_error     = "<div class='alert alert-danger'>Something went wrong, please try again.</div>";
     
     if (isset($_POST['register'])) {
-        $first_name = trim($_POST['first_name']);
-        $last_name = trim($_POST['last_name']);
-        $email = trim($_POST['email']);
-        $password = $_POST['password'];
-        $confirm  = $_POST['confirm'];
-        
-        if ($first_name === "" || mb_strlen($first_name) > 50) {
-            $message = "<div class='alert alert-danger'>Please choose a first name (max 50 characters).</div>";
-        } elseif ($last_name === "" || mb_strlen($last_name) > 50) {
-            $message = "<div class='alert alert-danger'>Please choose a last name (max 50 characters).</div>";
-        } elseif ($email === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $first_name = trim((string)($_POST['first_name'] ?? ''));
+        $last_name  = trim((string)($_POST['last_name'] ?? ''));
+        $email      = trim((string)($_POST['email'] ?? ''));
+        $card_raw   = trim((string)($_POST['card_number'] ?? ''));
+        $password   = (string)($_POST['password'] ?? '');
+        $confirm    = (string)($_POST['confirm'] ?? '');
+
+        if ($email === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $message = "<div class='alert alert-danger'>Please enter a valid email address.</div>";
         } elseif (strlen($password) < 6) {
             $message = "<div class='alert alert-danger'>Password must be at least 6 characters.</div>";
         } elseif ($password !== $confirm) {
             $message = "<div class='alert alert-danger'>The two passwords do not match.</div>";
+        } elseif ($card_raw !== "" && ($_SESSION['reg_locked_until'] ?? 0) > time()) {
+            $message = "<div class='alert alert-danger'>Too many attempts. Please try again later, or visit the library in person.</div>";
+        } elseif ($card_raw !== "" && !preg_match('/^\d{1,18}$/', $card_raw)) {
+            note_failed_card_attempt();
+            $message = $msg_in_person;
         } else {
-            begin_transaction($conn);
-            try {
-                $hash = password_hash($password, PASSWORD_DEFAULT);
-                $role = ROLE_CUSTOMER;
+            // Look the email up, soft-deleted people included (email is UNIQUE across all rows)
+            $rows = db_select($conn,
+                "SELECT p.id, p.status, p.deleted_at, a.person_id AS account_id
+                 FROM person p
+                 LEFT JOIN account a ON a.person_id = p.id
+                 WHERE p.email = ?",
+                [$email]);
 
-                $stmt_p = mysqli_prepare($conn, "INSERT INTO person (first_name, last_name, email) VALUES (?, ?, ?)");
-                mysqli_stmt_bind_param($stmt_p, "sss", $first_name, $last_name, $email);
-                mysqli_stmt_execute($stmt_p);
-                $pid = mysqli_insert_id($conn);
+            if ($rows === null) {
+                $message = $msg_error;
+            } else {
+                $existing = $rows[0] ?? null;
 
-                $stmt_a = mysqli_prepare($conn, "INSERT INTO account (person_id, password_hash, role) VALUES (?, ?, ?)");
-                mysqli_stmt_bind_param($stmt_a, "iss", $pid, $hash, $role);
-                mysqli_stmt_execute($stmt_a);
+                if ($existing === null && $card_raw === "") {
+                    // ----- Option 1: completely new person -----
+                    if ($first_name === "" || mb_strlen($first_name) > 50) {
+                        $message = "<div class='alert alert-danger'>Please enter a first name (max 50 characters).</div>";
+                    } elseif ($last_name === "" || mb_strlen($last_name) > 50) {
+                        $message = "<div class='alert alert-danger'>Please enter a last name (max 50 characters).</div>";
+                    } else {
+                        try {
+                            // Person and account are created together: both succeed or neither does
+                            mysqli_begin_transaction($conn);
 
-                commit_transaction($conn);
-                flash_set('success', "Account created. You can log in now.");
-                header("Location: login.php");
-                exit; // Stop the script after redirecting
-            } catch (mysqli_sql_exception $e) {
-                rollback_transaction($conn);
-                if ($e->getCode() == 1062) {
-                    // Error 1062 = duplicate value in a UNIQUE column (email)
-                    $message = "<div class='alert alert-danger'>That email is already registered.</div>";
+                            [$ok, $code] = add_person($conn, [
+                                'first_name' => $first_name,
+                                'last_name'  => $last_name,
+                                'email'      => $email,
+                            ]);
+                            if ($ok) {
+                                $pid = mysqli_insert_id($conn);   // read right after the insert
+                                [$ok, $code] = db_execute($conn,
+                                    "INSERT INTO account (person_id, password_hash, role) VALUES (?, ?, ?)",
+                                    [$pid, password_hash($password, PASSWORD_DEFAULT), ROLE_CUSTOMER]);
+                            }
+
+                            if ($ok) {
+                                mysqli_commit($conn);
+                                flash_set('success', "Account created. You can log in now.");
+                                header("Location: login.php");
+                                exit; // Stop the script after redirecting
+                            }
+
+                            mysqli_rollback($conn);
+                            // 1062 = duplicate email (e.g. two sign-ups at the same moment)
+                            $message = ($code === 1062)
+                                ? "<div class='alert alert-danger'>That email is already registered.</div>"
+                                : $msg_error;
+                        } catch (mysqli_sql_exception $e) {
+                            mysqli_rollback($conn);
+                            $message = $msg_error;
+                        }
+                    }
+                } elseif ($existing !== null && $existing['deleted_at'] === null && $existing['account_id'] !== null) {
+                    // This person already has a login
+                    $message = "<div class='alert alert-info'>An account already exists for this email. <a href='login.php'>Log in</a> instead.</div>";
                 } else {
-                    $message = "<div class='alert alert-danger'>Something went wrong, please try again.</div>";
+                    // ----- Option 2 (claim an existing patron record) or option 3 (in person) -----
+                    $card_ok = false;
+                    if ($existing !== null
+                        && $existing['deleted_at'] === null
+                        && $existing['status'] === 'active'
+                        && $card_raw !== "") {
+                        // The card must belong to THIS person, be active and not expired
+                        $card_rows = db_select($conn,
+                            "SELECT id FROM library_card
+                             WHERE id = ? AND person_id = ? AND status = 'active' AND expires_at >= CURDATE()",
+                            [(int)$card_raw, (int)$existing['id']]);
+                        $card_ok = !empty($card_rows);
+                    }
+
+                    if ($card_ok) {
+                        [$ok, $code] = db_execute($conn,
+                            "INSERT INTO account (person_id, password_hash, role) VALUES (?, ?, ?)",
+                            [(int)$existing['id'], password_hash($password, PASSWORD_DEFAULT), ROLE_CUSTOMER]);
+
+                        if ($ok) {
+                            unset($_SESSION['reg_fails'], $_SESSION['reg_locked_until']);
+                            flash_set('success', "Your account is ready. You can log in now.");
+                            header("Location: login.php");
+                            exit;
+                        }
+                        $message = ($code === 1062)
+                            ? "<div class='alert alert-info'>An account already exists for this email. <a href='login.php'>Log in</a> instead.</div>"
+                            : $msg_error;
+                    } else {
+                        if ($card_raw !== "") {
+                            note_failed_card_attempt();
+                        }
+                        $message = $msg_in_person;
+                    }
                 }
             }
         }
