@@ -83,9 +83,14 @@
     function require_staff_or_admin(): void { require_role(ROLE_ADMIN, ROLE_STAFF); }
     function require_order_rights(): void   { require_role(ROLE_STAFF, ROLE_CUSTOMER); }
 
+    // To deprecate, use new badge_colour() below instead
     function role_badge_class($role) {
         global $role_colors;
         return $role_colors[$role] ?? 'bg-secondary';
+    }
+
+    function badge_colour(array $color_roster, ?string $item): string {
+        return $color_roster[$item] ?? 'bg-secondary';
     }
     
     // ---- API/JSON check and handler ----
