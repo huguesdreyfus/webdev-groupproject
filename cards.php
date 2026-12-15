@@ -157,7 +157,7 @@
                                                 <?= htmlspecialchars(ucfirst($c['person_status'])) ?> -
                                                 <?php if ($c['role'] !== null): ?>
                                                     <span class="badge <?= badge_colour(ROLE_COLORS, $c['role']) ?>">
-                                                        <?= htmlspecialchars($c['role']) ?>
+                                                        <?= htmlspecialchars(ucfirst($c['role'])) ?>
                                                     </span>
                                                 <?php else: ?>
                                                     <span class="text-muted">no login</span>
@@ -168,7 +168,11 @@
 
                                             <td><?= htmlspecialchars($c['expires_at']) ?></td>
 
-                                            <td><?= htmlspecialchars(ucfirst($c['card_status'])) ?></td>
+                                            <td>
+                                                <span class="badge <?= badge_colour(CARD_STATUSES_COLORS, $c['card_status']) ?>">
+                                                    <?= htmlspecialchars(ucfirst($c['card_status'])) ?>
+                                                </span>
+                                            </td>
 
                                             <td>
                                                 <?php if ($c['card_status'] === 'active'): ?>
