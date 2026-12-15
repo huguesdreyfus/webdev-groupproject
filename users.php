@@ -98,7 +98,7 @@
                     </div>
                     
                     <div class="card-body">
-                        <form method="POST" action="">
+                        <form method="POST" action="users.php">
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                             
                              <div class="mb-3">
@@ -166,7 +166,7 @@
                             </div>
             
                             <div class="d-grid">
-                                <button type="submit" name="add_user" class="btn btn-success">Save User</button>
+                                <button type="submit" name="add_person" class="btn btn-success">Save User</button>
                             </div>
                         </form>
                     </div>
