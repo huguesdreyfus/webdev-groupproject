@@ -22,4 +22,31 @@
     const PERSON_STATUSES = ['active', 'suspended', 'expired'];
     const PERSON_FIELDS   = ['first_name', 'last_name', 'email', 'phone',
                              'address_line1', 'address_line2', 'city', 'postal_code', 'country'];
+
+    // ----- Colours -----
+    $item_conditions_colors = [
+        'new'       => 'bg-info',
+        'good'      => 'bg-success',
+        'average'   => 'bg-warning',
+        'bad'       => 'bg-danger',
+    ];
+
+    $role_colors = [
+        ROLE_ADMIN      => 'bg-danger',
+        ROLE_STAFF      => 'bg-success',
+        ROLE_CUSTOMER   => 'bg-secondary',
+    ];
+
+    $card_statuses_colors = [
+        'active'    => 'bg-success',
+        'lost'      => 'bg-warning',
+        'expired'   => 'bg-secondary',
+        'revoked'   => 'bg-danger',
+    ];
+
+    $person_statuses_colors = [
+        'active'    => 'bg-success',
+        'suspended' => 'bg-danger',
+        'expired'   => 'bg-secondary',
+    ];
 ?>
