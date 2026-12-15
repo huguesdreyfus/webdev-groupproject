@@ -2,8 +2,8 @@
     // place_order.php - receives the order form from index.php.
     // Prices are ALWAYS recalculated here from the database:
     // nothing about money is ever taken from the browser.
-    require_once __DIR__ . 'auth.php';
-    require_once __DIR__ . 'config.php';
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/config.php';
     csrf_check();
 
     // Only a POST from someone with order rights (i.e.: everyone but admins) is accepted

@@ -1,7 +1,7 @@
 <?php
     // order_success.php - confirmation page, shows only the visitor's own last order
-    require_once __DIR__ . 'auth.php';
-    require_once __DIR__ . 'config.php';
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/config.php';
 
     $order_id = (int) ($_SESSION['last_order_id'] ?? 0);
 
