@@ -9,6 +9,7 @@
             <?php if (is_admin() || is_staff()): ?>
                 <a href="orders.php" class="btn btn-outline-light btn-sm">Orders</a>
                 <a href="users.php" class="btn btn-outline-light btn-sm">Users</a>
+                <a href="cards.php" class="btn btn-outline-light btn-sm">Cards</a>
             <?php endif; ?>
             <?php if (is_customer() || is_staff()): ?>
                 <a href="history.php" class="btn btn-outline-light btn-sm">History</a>
@@ -23,7 +24,7 @@
                 </span>
                 <form method="post" action="logout.php" class="d-inline">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
-                    <button type="submit" class="nav-link btn btn-danger btn-sm btn-link">Logout</button>
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
                 </form>
             <?php else: ?>
                 <a href="login.php" class="btn btn-outline-light btn-sm">Login</a>
