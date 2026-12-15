@@ -7,9 +7,13 @@
         <a class="navbar-brand" href="index.php">(•⩊•) Uwu Cafe (•⩊•)</a>
         <div class="d-flex align-items-center gap-2">
             <?php if (is_admin() || is_staff()): ?>
+                <a href="loans.php" class="btn btn-outline-light btn-sm">Loans</a>
                 <a href="orders.php" class="btn btn-outline-light btn-sm">Orders</a>
                 <a href="users.php" class="btn btn-outline-light btn-sm">Users</a>
                 <a href="cards.php" class="btn btn-outline-light btn-sm">Cards</a>
+            <?php endif; ?>
+            <?php if (isset($_SESSION['user_id'])): ?>
+                <a href="my_loans.php" class="btn btn-outline-light btn-sm">My Loans</a>
             <?php endif; ?>
             <?php if (is_customer() || is_staff()): ?>
                 <a href="history.php" class="btn btn-outline-light btn-sm">History</a>
