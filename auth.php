@@ -46,19 +46,6 @@
 
     require_once __DIR__ . '/whitelists.php';
 
-    $role_colors = [
-        ROLE_ADMIN => 'bg-danger',
-        ROLE_STAFF => 'bg-success',
-        ROLE_CUSTOMER => 'bg-secondary',
-    ];
-
-    $statusBadges = [
-        'pending' => 'bg-info text-dark',
-        'active'  => 'bg-primary',
-        'done'    => 'bg-success',
-    ];
-
-
     // ---- Role and permission checks ----
     function is_role(string ...$roles): bool {
         return isset($_SESSION['role']) && in_array($_SESSION['role'], $roles, true);
@@ -96,9 +83,20 @@
     function require_staff_or_admin(): void { require_role(ROLE_ADMIN, ROLE_STAFF); }
     function require_order_rights(): void   { require_role(ROLE_STAFF, ROLE_CUSTOMER); }
 
+    // To deprecate, use new badge_colour() below instead
+    $role_colors = [
+        ROLE_ADMIN => 'bg-danger',
+        ROLE_STAFF => 'bg-success',
+        ROLE_CUSTOMER => 'bg-secondary',
+    ];
+
     function role_badge_class($role) {
         global $role_colors;
         return $role_colors[$role] ?? 'bg-secondary';
+    }
+
+    function badge_colour(array $color_roster, ?string $item): string {
+        return $color_roster[$item] ?? 'bg-secondary';
     }
     
     // ---- API/JSON check and handler ----
