@@ -1,7 +1,7 @@
 <?php
     // orders.php - admin overview of all orders
-    require_once 'auth.php';
-    require_once 'config.php';
+    require_once __DIR__ . 'auth.php';
+    require_once __DIR__ . 'config.php';
     require_staff_or_admin();
     
     if (is_admin()) {

@@ -11,7 +11,7 @@
     }
 
     require_once __DIR__ . '/config.php';
-    require_once __DIR__ . '/roles.php';
+    require_once __DIR__ . '/whitelists.php';
 
     function out(string $s): void { fwrite(STDOUT, $s . "\n"); }
     function die_usage(): void

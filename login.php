@@ -1,7 +1,7 @@
 <?php
     // login.php
-    require_once 'auth.php';
-    require_once 'config.php';
+    require_once __DIR__ . 'auth.php';
+    require_once __DIR__ . 'config.php';
     csrf_check(); // Check CSRF token
 
     // Already logged in? Go straight to the dashboard
