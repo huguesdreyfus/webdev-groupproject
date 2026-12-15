@@ -46,19 +46,6 @@
 
     require_once __DIR__ . '/whitelists.php';
 
-    $role_colors = [
-        ROLE_ADMIN => 'bg-danger',
-        ROLE_STAFF => 'bg-success',
-        ROLE_CUSTOMER => 'bg-secondary',
-    ];
-
-    $statusBadges = [
-        'pending' => 'bg-info text-dark',
-        'active'  => 'bg-primary',
-        'done'    => 'bg-success',
-    ];
-
-
     // ---- Role and permission checks ----
     function is_role(string ...$roles): bool {
         return isset($_SESSION['role']) && in_array($_SESSION['role'], $roles, true);
