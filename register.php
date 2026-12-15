@@ -1,8 +1,8 @@
 <?php
     // register.php - public sign-up. New accounts are ALWAYS customers:
     // the role is never read from the form, so nobody can register themselves as admin.
-    require_once 'auth.php';
-    require_once 'config.php';
+    require_once __DIR__ . 'auth.php';
+    require_once __DIR__ . 'config.php';
     csrf_check(); // Check CSRF token
 
     // Already logged in? Nothing to register
