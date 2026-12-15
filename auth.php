@@ -84,6 +84,12 @@
     function require_order_rights(): void   { require_role(ROLE_STAFF, ROLE_CUSTOMER); }
 
     // To deprecate, use new badge_colour() below instead
+    $role_colors = [
+        ROLE_ADMIN => 'bg-danger',
+        ROLE_STAFF => 'bg-success',
+        ROLE_CUSTOMER => 'bg-secondary',
+    ];
+
     function role_badge_class($role) {
         global $role_colors;
         return $role_colors[$role] ?? 'bg-secondary';
