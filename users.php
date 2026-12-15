@@ -222,15 +222,19 @@
 
                                             <td>
                                                 <?php if ($u['role'] !== null): ?>
-                                                    <span class="badge <?= role_badge_class($u['role']) ?>">
-                                                        <?= htmlspecialchars($u['role']) ?>
+                                                    <span class="badge <?= badge_colour(ROLE_COLORS, $u['role']) ?>">
+                                                        <?= htmlspecialchars(ucfirst($u['role'])) ?>
                                                     </span>
                                                 <?php else: ?>
                                                     <span class="text-muted">no login</span>
                                                 <?php endif; ?>
                                             </td>
 
-                                            <td> <?= htmlspecialchars(ucfirst($u['status'])) ?> </td>
+                                            <td>
+                                                <span class="badge <?= badge_colour(PERSON_STATUSES_COLORS, $u['status']) ?>">
+                                                    <?= htmlspecialchars(ucfirst($u['status'])) ?>
+                                                </span>
+                                            </td>
                                         </tr>
                                     <?php endwhile; ?>
                                 </tbody>
