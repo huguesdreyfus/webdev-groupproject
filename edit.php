@@ -2,6 +2,7 @@
     // edit.php
     require_once __DIR__ . '/auth.php';
     require_once __DIR__ . '/config.php';
+    require_once __DIR__ . '/loans_helpers.php';
     require_staff_or_admin();
     csrf_check();
 
@@ -500,11 +501,10 @@
                                         </select>
                                     </td>
                                     <td>
-                                        <?php if ((int)$item['is_on_loan'] > 0): ?>
-                                            <span class="badge bg-warning text-dark">On Loan</span>
-                                        <?php else: ?>
-                                            <span class="badge <?= badge_colour(ITEM_CONDITIONS_COLORS, $item['item_condition']) ?>">Available</span>
-                                        <?php endif; ?>
+                                        <?php
+                                            [$label, $class] = loan_availability($item['status'], (int)$item['is_on_loan']);
+                                        ?>
+                                        <span class="badge <?= $class ?>"><?= htmlspecialchars($label) ?></span>
                                     </td>
                                     <td class="text-center">
                                         <button type="submit" form="<?= $formId ?>" class="btn btn-sm btn-success">Save</button>

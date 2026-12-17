@@ -1,5 +1,5 @@
 <?php
-// api/loans.php - Secure JSON API for circulation (checkout, return, renew, list).
+// api/api_loans.php - Secure JSON API for circulation (checkout, return, renew, list).
 
 require_once __DIR__ . '/../auth.php';
 require_once __DIR__ . '/../config.php';

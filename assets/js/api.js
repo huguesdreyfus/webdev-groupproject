@@ -23,6 +23,3 @@ async function apiFetch(url, options = {}) {
     }
     return data;
 }
-
-// usage
-await apiFetch('api/loans.php', { method: 'POST', body: JSON.stringify({ item_id: 12, person_id: 3 }) });

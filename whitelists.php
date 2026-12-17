@@ -31,6 +31,13 @@
         'bad'       => 'bg-danger',
     ];
 
+    const ITEM_STATUSES_COLORS = [
+        'in_circulation'    => 'bg-success',
+        'in_repair'         => 'bg-warning',
+        'lost'              => 'bg-danger',
+        'withdrawn'         => 'bg-secondary',
+    ];
+
     const ROLE_COLORS = [
         ROLE_ADMIN      => 'bg-danger',
         ROLE_STAFF      => 'bg-success',

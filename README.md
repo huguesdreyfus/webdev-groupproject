@@ -17,7 +17,8 @@ Code a small library webapp that allows to manage a library collection, the loan
 
 ## Set-up
 
-- Create a copy of the database using `db_library.sql`: just import it to your DBMS (it's written for MySQL and should work directly with PHPmyAdmin)
+- Create a copy of the database using `assets/sql/db_library.sql`: just import it to your DBMS (it's written for MySQL and should work directly with PHPmyAdmin)
+- [Optional] Import collection dataset to the database using `assets/sql/seed.sql`.
 - Create a `.env` file: just copy and rename `.env.example` and change it to your own DBMS credentials so that you can load the db
 - Create an admin from the command line using the `create_admin.php` by running: 
 ```
