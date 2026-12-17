@@ -47,11 +47,11 @@ webdev-groupproject/
 ├── assets/
 │   ├── js/api.js            # Shared fetch helper (CSRF header & 401 handling)
 │   └── sql/
-│       ├── db_library.sql   # Database schema
-│       └── seed.sql         # Collection dataset
+│       ├── db_library.sql       # Database schema
+│       ├── seed_collection.sql  # Collection dataset
+│       └── seed_demo.sql        # Demo seed data for patrons, library cards, and loans
 ├── docs/
 │   └── working.md           # Roles, database schema (db_library), and API documentation
-├── seed_demo.sql            # Demo seed data for patrons, library cards, and loans
 ├── .env.example             # Environment variable template (copy to .env)
 ├── config.php               # Database connection & environment loader
 ├── auth.php                 # Authentication & session checks
@@ -92,8 +92,8 @@ All active endpoints under `api/` are internal JSON endpoints called by the fron
 
 1. Place the repository inside your web server root (for example `C:\xampp\htdocs\webdev-groupproject` on XAMPP) and start **Apache** and **MySQL**.
 2. Create the database by importing `assets/sql/db_library.sql` into MySQL / phpMyAdmin.
-3. *(Optional)* Import `assets/sql/seed.sql` to populate the library collection.
-4. *(Optional)* Import `seed_demo.sql` to populate demo patrons, library cards, and sample loans.
+3. *(Optional)* Import `assets/sql/seed_collection.sql` to populate the library collection.
+4. *(Optional)* Import `assets/sql/seed_demo.sql` to populate demo patrons, library cards, and sample loans.
 5. Copy `.env.example` to `.env` and fill in your DBMS credentials so `config.php` can connect to the database.
 6. Create an admin account from the command line using `create_admin.php`:
    ```bash

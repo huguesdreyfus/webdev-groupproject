@@ -27,7 +27,7 @@ Below is the privilege matrix across the library workflows.
 
 ## Database `db_library`
 
-The schema is stored in `assets/sql/db_library.sql`, with collection data in `assets/sql/seed.sql` and demo patron/card/loan records in `seed_demo.sql`.
+The schema is stored in `assets/sql/db_library.sql`, with collection data in `assets/sql/seed_collection.sql` and demo patron/card/loan records in `assets/sql/seed_demo.sql`.
 
 Quick visual overview of the tables in the database (arrows point to the foreign key's origin):
 
