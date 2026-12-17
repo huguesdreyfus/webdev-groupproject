@@ -398,3 +398,16 @@ function list_loans(mysqli $conn, string $scope = 'active', ?int $person_id = nu
 
     return db_select($conn, $sql, $params) ?? [];
 }
+
+function loan_availability(string $status, int $is_on_loan): array {
+    // expected usage
+    // [$label, $class] = loan_availability($item['status'], (int)$item['is_on_loan']);
+    if ($is_on_loan > 0) {
+        return ['On loan', 'bg-warning text-dark'];
+    }
+    if ($status === ITEM_STATUSES[0]) {
+        return ['Available', 'bg-success'];
+    }
+    return ['Not available', 'bg-danger'];
+}
+?>

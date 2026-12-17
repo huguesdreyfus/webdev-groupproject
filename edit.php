@@ -2,6 +2,7 @@
     // edit.php
     require_once __DIR__ . '/auth.php';
     require_once __DIR__ . '/config.php';
+    require_once __DIR__ . '/loans_helpers.php';
     require_staff_or_admin();
     csrf_check();
 
@@ -501,16 +502,7 @@
                                     </td>
                                     <td>
                                         <?php
-                                            if ((int)$item['is_on_loan'] > 0) {
-                                                $label = 'On loan';
-                                                $class = 'bg-warning text-dark';
-                                            } elseif ($item['status'] === 'in_circulation'){
-                                                $label = 'Available';
-                                                $class = 'bg-success';
-                                            } else {
-                                                $label = 'Not Available';
-                                                $class = 'bg-danger';
-                                            }
+                                            [$label, $class] = loan_availability($item['status'], (int)$item['is_on_loan']);
                                         ?>
                                         <span class="badge <?= $class ?>"><?= htmlspecialchars($label) ?></span>
                                     </td>
