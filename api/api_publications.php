@@ -1,5 +1,5 @@
 <?php
-// api/publications.php
+// api/api_publications.php
 require_once __DIR__ . '/../auth.php';
 require_once __DIR__ . '/../config.php';
 csrf_check();
