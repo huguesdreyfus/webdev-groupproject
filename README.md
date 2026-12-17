@@ -26,26 +26,26 @@ Three roles are defined once in `whitelists.php` and referenced in code as const
 | :--- | :--- | :--- |
 | `admin` | `ROLE_ADMIN` | Full access: manage admins, librarians, patrons, cards, loans, catalogue, and metadata |
 | `librarian` | `ROLE_STAFF` | Manage patrons, library cards, loans, catalogue items, and metadata |
-| `patron` | `ROLE_CUSTOMER` | Browse the catalogue, view publication details, and check own loans |
+| `patron` | `ROLE_CUSTOMER` | Browse the catalogue, view publication details, and view, check out, or renew own loans |
 
 ## Features
 
 - **Authentication, Users & Library Cards:** registration, login/logout, session handling, role-based access control, user management, and library card management (`register.php`, `login.php`, `logout.php`, `users.php`, `delete_user.php`, `cards.php`, `users_helpers.php`, `auth.php`).
 - **Catalogue, Metadata & Inventory:** searchable and filterable catalogue (`index.php`), dedicated publication details page (`details.php`), publication CRUD (`create.php`, `edit.php`, `delete.php`), authorship/contributor management, physical copy inventory (`item` barcodes, conditions, statuses, shelf locations), and dynamic availability computed via `loans_helpers.php`.
 - **Circulation & Loans:** loan checkout and management for staff/admin (`loans.php`, `loan_action.php`, `loans_helpers.php`) and personal loan view (`my_loans.php`).
-- **JSON API:** internal JSON endpoints under `api/` consumed via `assets/js/api.js`.
+- **Internal JSON API:** REST-style internal endpoints under `api/` consumed via `assets/js/api.js`, secured with `csrf_check()`, prepared statements, whitelist validation, role guards, and anti-IDOR scoping on loans.
 
 ## Project Structure
 
 ```text
 webdev-groupproject/
-├── api/                     # Internal JSON API helpers & endpoints
-│   ├── api_auth.php         # API authentication guard
-│   ├── api_token.php        # API token / CSRF helper
-│   ├── api_publications.php # Publications JSON endpoint
-│   ├── api_items.php        # Physical items JSON endpoint
-│   ├── api_authorship.php   # Authorship / contributors JSON endpoint
-│   └── api_loans.php        # Loans / circulation JSON endpoint
+├── api/                     # Internal JSON API endpoints
+│   ├── api_publications.php # Publications CRUD & catalogue search/pagination API
+│   ├── api_items.php        # Physical copies (item) CRUD API
+│   ├── api_authorship.php   # Publication-creator (authorship) API
+│   ├── api_loans.php        # Circulation API (list, checkout, return, renew)
+│   ├── api_auth.php         # Legacy bearer-token auth helper (unused by active endpoints)
+│   └── api_token.php        # Legacy CLI token manager (unused; targets old users/api_tokens tables)
 ├── assets/
 │   ├── js/api.js            # Shared fetch helper (CSRF header & 401 handling)
 │   └── sql/
@@ -79,6 +79,19 @@ webdev-groupproject/
 └── create_admin.php         # CLI script to bootstrap an admin account
 ```
 
+## API Overview
+
+All active endpoints under `api/` are internal JSON endpoints called by the frontend through `apiFetch()` in `assets/js/api.js` (not third-party external APIs):
+
+| Endpoint | Methods | Access | CSRF |
+| :--- | :--- | :--- | :--- |
+| `api/api_publications.php` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | `GET` public; writes require staff/admin | `csrf_check()` |
+| `api/api_items.php` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | `GET` public; writes require staff/admin | `csrf_check()` |
+| `api/api_authorship.php` | `GET`, `POST`, `DELETE` | `GET` public; writes require staff/admin | `csrf_check()` |
+| `api/api_loans.php` | `GET`, `POST` | Login required; anti-IDOR for patrons; `return` requires staff/admin | `csrf_check()` |
+
+> `api/api_auth.php` and `api/api_token.php` are legacy files targeting the previous `users` / `api_tokens` schema and are not used by the four active endpoints above.
+
 ## Set-up
 
 1. Place the repository inside your web server root (for example `C:\xampp\htdocs\webdev-groupproject` on XAMPP) and start **Apache** and **MySQL**.
@@ -90,17 +103,4 @@ webdev-groupproject/
    ```bash
    php create_admin.php admin@example.com thepasswordyouwanttouse
    ```
-7. Open the application in your browser (e.g. `http://localhost/webdev-groupproject/index.php`).
-
-## Documentation
-
-See [Working Documentation](docs/working.md) for role privileges, database schema (`db_library`), and API documentation.
-
-## Troubleshooting
-
-- **`mysqli_stmt_execute() expects exactly 1 argument, 2 given` in `users_helpers.php`:** passing a parameter array directly to `mysqli_stmt_execute()` requires **PHP 8.1+**. Either upgrade PHP to 8.1+ or use `mysqli_stmt_bind_param()` before calling `mysqli_stmt_execute($stmt)` for PHP 8.0 compatibility.
-- **Empty Patron dropdown on `loans.php`:** only patrons with an `active`, unexpired library card appear. Import `seed_demo.sql`, or create a patron in `users.php` and issue an active card in `cards.php`.
-
-## License
-
-GPL-3.0 (see `LICENSE`).
+7. Open
