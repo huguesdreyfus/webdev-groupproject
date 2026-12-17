@@ -500,11 +500,20 @@
                                         </select>
                                     </td>
                                     <td>
-                                        <?php if ((int)$item['is_on_loan'] > 0): ?>
-                                            <span class="badge bg-warning text-dark">On Loan</span>
-                                        <?php else: ?>
-                                            <span class="badge <?= badge_colour(ITEM_CONDITIONS_COLORS, $item['item_condition']) ?>">Available</span>
-                                        <?php endif; ?>
+                                        <?php
+                                            $status = $item['status'];
+                                            if ((int)$item['is_on_loan'] > 0) {
+                                                $label = 'On loan';
+                                                $class = 'bg-warning text-dark';
+                                            } elseif ($item['status'] === 'in_circulation'){
+                                                $label = 'Available';
+                                                $class = 'bg-success';
+                                            } else {
+                                                $label = 'Not Available';
+                                                $class = 'bg-danger';
+                                            }
+                                        ?>
+                                        <span class="badge <?= $class ?>"><?= htmlspecialchars($label) ?></span>
                                     </td>
                                     <td class="text-center">
                                         <button type="submit" form="<?= $formId ?>" class="btn btn-sm btn-success">Save</button>
