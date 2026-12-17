@@ -39,13 +39,20 @@ Three roles are defined once in `whitelists.php` and referenced in code as const
 
 ```text
 webdev-groupproject/
-├── api/                     # Internal JSON API endpoints [CHECK: list final filenames inside api/]
+├── api/                     # Internal JSON API helpers & endpoints
+│   ├── api_auth.php         # API authentication guard
+│   ├── api_token.php        # API token / CSRF helper
+│   ├── api_publications.php # Publications JSON endpoint
+│   ├── api_items.php        # Physical items JSON endpoint
+│   ├── api_authorship.php   # Authorship / contributors JSON endpoint
+│   └── api_loans.php        # Loans / circulation JSON endpoint
 ├── assets/
 │   ├── js/api.js            # Shared fetch helper (CSRF header & 401 handling)
 │   └── sql/
 │       ├── db_library.sql   # Database schema
 │       └── seed.sql         # Collection dataset
-├── docs/                    # Project documentation [CHECK: link exact filename(s) inside docs/]
+├── docs/
+│   └── working.md           # Roles, database schema (db_library), and API documentation
 ├── seed_demo.sql            # Demo seed data for patrons, library cards, and loans
 ├── .env.example             # Environment variable template (copy to .env)
 ├── config.php               # Database connection & environment loader
@@ -85,14 +92,9 @@ webdev-groupproject/
    ```
 7. Open the application in your browser (e.g. `http://localhost/webdev-groupproject/index.php`).
 
-## Demo Accounts
-
-`[CHECK: add seeded patron/librarian/admin credentials from seed_demo.sql if you want graders to test quickly, or remove this section if accounts are created manually]`
-
 ## Documentation
 
 See [Working Documentation](docs/working.md) for role privileges, database schema (`db_library`), and API documentation.
-
 
 ## Troubleshooting
 
