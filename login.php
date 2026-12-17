@@ -86,7 +86,7 @@
             <div class="col-md-4">
                 <div class="card shadow-sm">
                     <div class="card-header bg-dark text-white text-center">
-                        <h5 class="mb-0">(•⩊•) Uwu Café - Friend Login (•⩊•)</h5>
+                        <h5 class="mb-0">Account Login</h5>
                     </div>
                     
                     <div class="card-body">
@@ -117,8 +117,7 @@
                         </form>
 
                         <p class="text-center small mt-3 mb-0">
-                            New here? <a href="register.php">Join the Uwu Family</a> &middot;
-                            <a href="index.php">Order as a guest</a>
+                            New here? <a href="register.php">Create your account!</a>
                         </p>
                     </div>
                 </div>
