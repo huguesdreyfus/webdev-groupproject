@@ -290,4 +290,39 @@
                                     <select class="form-select" id="item_condition" name="item_condition">
                                         <?php foreach (ITEM_CONDITIONS as $cond): ?>
                                             <option value="<?= htmlspecialchars($cond, ENT_QUOTES, 'UTF-8') ?>" <?= $form['item_condition'] ===$cond ? 'selected' : '' ?>>
-                                                <?= htmlspecialchars(ucfirst
+                                                <?= htmlspecialchars(ucfirst($cond), ENT_QUOTES, 'UTF-8') ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" name="status">
+                                        <?php foreach (ITEM_STATUSES as $st): ?>
+                                            <option value="<?= htmlspecialchars($st, ENT_QUOTES, 'UTF-8') ?>" <?= $form['status'] === $st ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $st)), ENT_QUOTES, 'UTF-8') ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="acquisition_date" class="form-label">Acquired</label>
+                                    <input type="date" class="form-control" id="acquisition_date" name="acquisition_date" value="<?= htmlspecialchars($form['acquisition_date'], ENT_QUOTES, 'UTF-8') ?>">
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="index.php" class="btn btn-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-success">Save Publication</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
