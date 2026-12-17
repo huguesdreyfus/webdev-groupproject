@@ -118,7 +118,3 @@ All requests require `require_login()` and `csrf_check()`.
   - `return`: staff/admin only (`require_staff_or_admin()`). Takes `loan_id`. Calls `return_loan()`. Returns `200` `{ loan_id, returned: true }`.
   - `renew`: takes `loan_id`. Calls `renew_loan($conn,$loanId, $actorId,$isStaff)`. Returns `200` `{ loan_id, due_date }`.
   - Unknown `action` returns `400`.
-
-### Legacy / Unused Files in `api/`
-- **`api/api_auth.php`** — Legacy bearer-token authentication helper (`Authorization: Bearer <token>`, SHA-256 hash lookup in `api_tokens` joined with `users`, `ROLE_ADMIN` check, `WWW-Authenticate: Bearer realm="stats"`). References `stats_common.php` and is **not** used by the four active endpoints above.
-- **`api/api_token.php`** — Legacy CLI-only token management script (`create`, `list`, `revoke` commands generating `uwu_`-prefixed tokens). References `__DIR__ . '/config.php'`, `__DIR__ . '/whitelists.php'`, and the old `users` / `api_tokens` tables; **not** part of the active `db_library` schema.
