@@ -3,7 +3,7 @@
         http_response_code(404); exit;
     }
     require_once __DIR__ . '/config.php';
-    require_once __DIR__ . '/roles.php';
+    require_once __DIR__ . '/whitelists.php';
 
     [$_, $email, $password] = $argv + [null, null, null];
     if (!$email || !$password) exit("Usage: php create_admin.php <email> <password>\n");
