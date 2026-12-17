@@ -91,7 +91,8 @@ webdev-groupproject/
 
 ## Documentation
 
-See the `docs/` folder for role privileges, database schema (`db_library`), and API documentation `[CHECK: add exact link once finalized]`.
+See [Working Documentation](docs/working.md) for role privileges, database schema (`db_library`), and API documentation.
+
 
 ## Troubleshooting
 
