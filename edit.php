@@ -501,7 +501,6 @@
                                     </td>
                                     <td>
                                         <?php
-                                            $status = $item['status'];
                                             if ((int)$item['is_on_loan'] > 0) {
                                                 $label = 'On loan';
                                                 $class = 'bg-warning text-dark';
