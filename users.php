@@ -312,7 +312,7 @@
             deleteForm.addEventListener("submit", function(event) {
                 const checked = document.querySelectorAll(".row-check:checked").length;
 
-                if (!confirm("Delete " + checked + " selected user(s)? Their past orders are kept, but will no longer be linked to an account.")) {
+                if (!confirm("Delete " + checked + " selected user(s)?")) {
                     event.preventDefault();
                 }
             });
