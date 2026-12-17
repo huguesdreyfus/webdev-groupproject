@@ -320,7 +320,7 @@
         </div>
     </div>
 
-    <!-- Publication Details & Copies Modal (powered by api/publications.php) -->
+    <!-- Publication Details & Copies Modal (powered by api/api_publications.php) -->
     <div class="modal fade" id="publicationModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
@@ -363,7 +363,7 @@
                     modal.show();
 
                     try {
-                        const res = await apiFetch(`api/publications.php?id=${encodeURIComponent(id)}`);
+                        const res = await apiFetch(`api/api_publications.php?id=${encodeURIComponent(id)}`);
                         const pub = res.data;
 
                         modalTitle.textContent = pub.title;
