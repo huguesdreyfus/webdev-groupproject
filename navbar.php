@@ -4,7 +4,7 @@
 
 <nav class="navbar navbar-dark bg-dark">
     <div class="container">
-        <a class="navbar-brand" href="index.php">(•⩊•) Uwu Cafe (•⩊•)</a>
+        <a class="navbar-brand" href="index.php">Perpustakaan - Byblos</a>
         <div class="d-flex align-items-center gap-2">
             <?php if (is_admin() || is_staff()): ?>
                 <a href="loans.php" class="btn btn-outline-light btn-sm">Loans</a>
