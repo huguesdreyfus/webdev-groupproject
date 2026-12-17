@@ -43,9 +43,7 @@ webdev-groupproject/
 │   ├── api_publications.php # Publications CRUD & catalogue search/pagination API
 │   ├── api_items.php        # Physical copies (item) CRUD API
 │   ├── api_authorship.php   # Publication-creator (authorship) API
-│   ├── api_loans.php        # Circulation API (list, checkout, return, renew)
-│   ├── api_auth.php         # Legacy bearer-token auth helper (unused by active endpoints)
-│   └── api_token.php        # Legacy CLI token manager (unused; targets old users/api_tokens tables)
+│   └── api_loans.php        # Circulation API (list, checkout, return, renew)
 ├── assets/
 │   ├── js/api.js            # Shared fetch helper (CSRF header & 401 handling)
 │   └── sql/
@@ -89,8 +87,6 @@ All active endpoints under `api/` are internal JSON endpoints called by the fron
 | `api/api_items.php` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | `GET` public; writes require staff/admin | `csrf_check()` |
 | `api/api_authorship.php` | `GET`, `POST`, `DELETE` | `GET` public; writes require staff/admin | `csrf_check()` |
 | `api/api_loans.php` | `GET`, `POST` | Login required; anti-IDOR for patrons; `return` requires staff/admin | `csrf_check()` |
-
-> `api/api_auth.php` and `api/api_token.php` are legacy files targeting the previous `users` / `api_tokens` schema and are not used by the four active endpoints above.
 
 ## Set-up
 
