@@ -12,8 +12,8 @@
         (it slows down card-number guessing but a client that drops its cookie can reset it).
     */
         
-    require_once __DIR__ . 'auth.php';
-    require_once __DIR__ . 'config.php';
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/config.php';
     require_once __DIR__ . '/users_helpers.php';
     csrf_check(); // Check CSRF token
 
