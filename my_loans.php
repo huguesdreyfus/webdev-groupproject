@@ -5,7 +5,7 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/loans_helpers.php';
 
-require_login();
+require_order_rights();
 
 $actorId = (int) $_SESSION['user_id'];
 $loans   = list_loans($conn, 'all', $actorId, 'recent');
